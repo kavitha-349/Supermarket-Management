@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Accept - FreshMart Admin</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0a0a0a; margin: 0; }
+        .topbar { background: #ffffff; border-bottom: 1px solid #cbd5e1; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { text-decoration: none; color: #0a0a0a; font-weight: 700; border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 8px; background: #ffffff; }
+        .wrap { max-width: 1100px; margin: 28px auto; padding: 0 20px 44px; }
+        .summary-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .summary-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; }
+        .summary-box small { display: block; font-size: 0.74rem; text-transform: uppercase; font-weight: 700; color: #525252; margin-bottom: 4px; }
+        .summary-box strong { font-size: 1.3rem; font-weight: 800; }
+        .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 22px; margin-bottom: 20px; overflow-x: auto; }
+        .card h2 { font-size: 1.15rem; margin-bottom: 14px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 0.9rem; }
+        th { background: #f1f5f9; font-size: 0.78rem; text-transform: uppercase; }
+        .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1px solid #cbd5e1; }
+        .pill-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+        .pill-warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+        .pill-no { background: #ffe4e6; border-color: #fda4af; color: #be123c; }
+        .btn-accept { padding: 6px 12px; background: #065f46; color: #ffffff; border: none; border-radius: 7px; font-weight: 700; cursor: pointer; }
+        .btn-reject { padding: 6px 12px; background: #be123c; color: #ffffff; border: none; border-radius: 7px; font-weight: 700; cursor: pointer; }
+        .note-input { width: 100%; min-width: 150px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.82rem; margin-bottom: 6px; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div><strong>FreshMart</strong> <span>Admin — Leave Acceptance (Separate)</span></div>
+        <div style="display:flex; gap:8px;">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_products') }}">Products</a>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <div class="summary-strip">
+            <div class="summary-box"><small>Pending Leave Requests</small><strong id="laPendingCount">0</strong></div>
+            <div class="summary-box"><small>Approved Leaves (YES)</small><strong id="laAcceptedCount">0</strong></div>
+            <div class="summary-box"><small>Rejected Leaves (NO)</small><strong id="laRejectedCount">0</strong></div>
+        </div>
+
+        <div class="card">
+            <h2>Pending Leave Requests (Click YES or NO)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee Name & Email</th>
+                        <th>Leave Dates</th>
+                        <th>Category & Phone</th>
+                        <th>Reason</th>
+                        <th>Admin Decision (YES / NO)</th>
+                    </tr>
+                </thead>
+                <tbody id="laLivePendingBody">
+                    <tr><td colspan="5">No pending leave requests.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Decided Leave History (Approved YES / Rejected NO)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Dates</th>
+                        <th>Reason</th>
+                        <th>Admin Decision</th>
+                        <th>Admin Message</th>
+                    </tr>
+                </thead>
+                <tbody id="laHistoryBody">
+                    <tr><td colspan="5">No leave decisions yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+           function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = String(text ?? "");
+    return div.innerHTML;
+}
+
+            function renderLeaveAcceptance() {
+                const records = JSON.parse(localStorage.getItem("fm_attendance_leave_records") || "[]");
+                const pendingBody = document.getElementById("laLivePendingBody");
+                const historyBody = document.getElementById("laHistoryBody");
+
+                let pending = 0, accepted = 0, rejected = 0;
+                const pendingItems = [];
+                const decidedItems = [];
+
+                records.forEach((r, idx) => {
+                    const isLeave = r.recordType === "leave" || (r.status || "").toLowerCase().includes("leave") || r.status === "Holiday";
+                    if (!isLeave) return;
+
+                    if (r.status === "Leave Pending" && r.adminDecision !== "YES" && r.adminDecision !== "NO") {
+                        pending += 1;
+                        pendingItems.push({ r, idx });
+                    } else if (r.adminDecision === "YES" || r.status === "Leave Approved") {
+                        accepted += 1;
+                        decidedItems.push(r);
+                    } else if (r.adminDecision === "NO" || r.status === "Leave Rejected") {
+                        rejected += 1;
+                        decidedItems.push(r);
+                    }
+                });
+
+                document.getElementById("laPendingCount").textContent = pending;
+                document.getElementById("laAcceptedCount").textContent = accepted;
+                document.getElementById("laRejectedCount").textContent = rejected;
+
+                if (!pendingItems.length) {
+                    pendingBody.innerHTML = '<tr><td colspan="5">No pending leave requests right now.</td></tr>';
+                } else {
+                    pendingBody.innerHTML = pendingItems.map(({ r, idx }) => {
+                        const dateStr = r.endDate && r.endDate !== r.date ? `${r.date} to ${r.endDate}` : r.date;
+                        return `<tr>
+                            <td><strong>${escapeHtml(r.employeeName || "Employee")}</strong><br><small>${escapeHtml(r.email || "-")}</small></td>
+                            <td>${escapeHtml(dateStr)}</td>
+                            <td><span class="pill pill-warn">${escapeHtml(r.leaveCategory || "Leave")}</span><br><small>Ph: ${escapeHtml(r.contactPhone || "-")}</small></td>
+                            <td>${escapeHtml(r.reason || "-")}</td>
+                            <td>
+                                <input type="text" class="note-input" id="laNote_${idx}" placeholder="Message to employee...">
+                                <div style="display:flex;gap:8px;">
+                                    <button type="button" class="btn-accept" data-yes="${idx}">YES (Approve)</button>
+                                    <button type="button" class="btn-reject" data-no="${idx}">NO (Reject)</button>
+                                </div>
+                            </td>
+                        </tr>`;
+                    }).join("");
+
+                    pendingBody.querySelectorAll("[data-yes]").forEach(btn => {
+                        btn.addEventListener("click", function () {
+                            const i = Number(btn.dataset.yes);
+                            const note = (document.getElementById("laNote_" + i)?.value || "").trim();
+                            const cur = JSON.parse(localStorage.getItem("fm_attendance_leave_records") || "[]");
+                            if (cur[i]) {
+                                cur[i].status = "Leave Approved";
+                                cur[i].adminDecision = "YES";
+                                cur[i].adminMessage = note || "YES - Leave Approved by Admin.";
+                                localStorage.setItem("fm_attendance_leave_records", JSON.stringify(cur));
+                                renderLeaveAcceptance();
+                            }
+                        });
+                    });
+
+                    pendingBody.querySelectorAll("[data-no]").forEach(btn => {
+                        btn.addEventListener("click", function () {
+                            const i = Number(btn.dataset.no);
+                            const note = (document.getElementById("laNote_" + i)?.value || "").trim();
+                            const cur = JSON.parse(localStorage.getItem("fm_attendance_leave_records") || "[]");
+                            if (cur[i]) {
+                                cur[i].status = "Leave Rejected";
+                                cur[i].adminDecision = "NO";
+                                cur[i].adminMessage = note || "NO - Leave Rejected by Admin.";
+                                localStorage.setItem("fm_attendance_leave_records", JSON.stringify(cur));
+                                renderLeaveAcceptance();
+                            }
+                        });
+                    });
+                }
+
+                if (!decidedItems.length) {
+                    historyBody.innerHTML = '<tr><td colspan="5">No leave decisions yet.</td></tr>';
+                } else {
+                    historyBody.innerHTML = decidedItems.map(r => {
+                        const isYes = r.adminDecision === "YES" || r.status === "Leave Approved";
+                        return `<tr>
+                            <td><strong>${escapeHtml(r.employeeName || r.email || "Employee")}</strong></td>
+                            <td>${escapeHtml(r.date)}</td>
+                            <td>${escapeHtml(r.reason || "-")}</td>
+                            <td><span class="pill ${isYes ? 'pill-ok' : 'pill-no'}">${isYes ? 'YES' : 'NO'}</span></td>
+                            <td>${escapeHtml(r.adminMessage || "-")}</td>
+                        </tr>`;
+                    }).join("");
+                }
+            }
+
+            renderLeaveAcceptance();
+            window.addEventListener("storage", function (e) {
+                if (e.key === "fm_attendance_leave_records") renderLeaveAcceptance();
+            });
+        });
+    </script>
+</body>
+</html>

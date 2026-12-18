@@ -1,0 +1,565 @@
+<style>
+    .navbar .logo {
+        font-size: 1.55rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.3px;
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+    }
+
+    /* Fresh Green Glass Navbar (Light/Day Mode) */
+    .logo .brand-fresh {
+        color: #063822;
+        transition: color 0.3s ease;
+    }
+
+    .logo .brand-mart {
+        color: #b45309;
+        transition: color 0.3s ease;
+    }
+
+    .navbar {
+        position: sticky;
+        top: 0;
+        margin-top: 0 !important;
+        z-index: 1500;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 12px 6%;
+        background: linear-gradient(135deg, rgba(209, 250, 229, 0.88) 0%, rgba(167, 243, 208, 0.84) 100%);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1.5px solid rgba(6, 56, 34, 0.18);
+        box-shadow: 0 6px 22px rgba(6, 56, 34, 0.10);
+        transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .nav-links a {
+        color: #063822 !important;
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-decoration: none;
+        padding: 5px 9px;
+        border-radius: 8px;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.22s ease, background 0.22s ease;
+    }
+
+    .nav-links a:hover {
+        color: #022c1a !important;
+        background: rgba(6, 56, 34, 0.12);
+        transform: translateY(-2px) scale(1.04);
+    }
+
+    .fm-corner-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .fm-corner-guest {
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        background: rgba(6, 56, 34, 0.12);
+        color: #063822;
+        border: 1px solid rgba(6, 56, 34, 0.24);
+        white-space: nowrap;
+        transition: all 0.3s ease;
+    }
+
+    .fm-corner-btn {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .fm-corner-btn:hover {
+        transform: translateY(-2px) scale(1.03);
+    }
+
+    .fm-corner-theme {
+        background: linear-gradient(135deg, #063822, #0f5132);
+        color: #fde047;
+        border: 1.5px solid #063822;
+        border-radius: 22px 6px 22px 6px;
+        padding: 6px 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 12px rgba(6, 56, 34, 0.22);
+    }
+
+    .fm-corner-register {
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        color: #062416;
+        box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25);
+    }
+
+    .fm-corner-logout {
+        background: rgba(6, 56, 34, 0.10);
+        color: #063822;
+        border: 1px solid rgba(6, 56, 34, 0.28);
+    }
+
+    .fm-corner-logout:hover {
+        background: #e11d48;
+        color: #ffffff;
+        border-color: #e11d48;
+    }
+
+    /* ============================================================
+       BEHIND-LAYOUT EMERALD / ROUND SHAPES CANVAS (z-index: 0)
+       ============================================================ */
+    .fm-ambient-shapes-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        transition: opacity 0.45s ease;
+    }
+
+    .fm-shape-orb {
+        position: absolute;
+        transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fm-shape-1 {
+        width: 460px;
+        height: 460px;
+        top: -90px;
+        left: -110px;
+        border-radius: 62% 38% 46% 54% / 60% 44% 56% 40%;
+        background: radial-gradient(circle at 30% 30%, rgba(16, 185, 129, 0.26), rgba(6, 78, 59, 0.06) 70%);
+        border: 2px dashed rgba(5, 150, 105, 0.32);
+        animation: fmMorphFloat1 14s ease-in-out infinite alternate;
+    }
+
+    .fm-shape-2 {
+        width: 520px;
+        height: 520px;
+        bottom: -140px;
+        right: -120px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.20) 0%, rgba(16, 185, 129, 0.08) 65%, transparent 75%);
+        border: 2px solid rgba(5, 150, 105, 0.26);
+        box-shadow: inset 0 0 60px rgba(16, 185, 129, 0.14);
+        animation: fmMorphFloat2 16s ease-in-out infinite alternate;
+    }
+
+    .fm-shape-3 {
+        width: 300px;
+        height: 300px;
+        top: 34%;
+        right: 8%;
+        border-radius: 44% 56% 65% 35% / 41% 48% 52% 59%;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(251, 191, 36, 0.12));
+        border: 1.5px solid rgba(5, 150, 105, 0.24);
+        animation: fmSpinSlow 26s linear infinite;
+    }
+
+    .fm-shape-4 {
+        width: 340px;
+        height: 220px;
+        bottom: 12%;
+        left: 4%;
+        border-radius: 999px;
+        transform: rotate(-22deg);
+        background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), transparent);
+        border: 1.5px solid rgba(5, 150, 105, 0.26);
+        animation: fmMorphFloat1 12s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes fmMorphFloat1 {
+        0% {
+            transform: translate(0, 0) rotate(0deg) scale(1);
+            border-radius: 62% 38% 46% 54% / 60% 44% 56% 40%;
+        }
+        100% {
+            transform: translate(28px, 24px) rotate(16deg) scale(1.08);
+            border-radius: 40% 60% 55% 45% / 45% 58% 42% 55%;
+        }
+    }
+
+    @keyframes fmMorphFloat2 {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(-30px, -22px) scale(1.1); }
+    }
+
+    @keyframes fmSpinSlow {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* ============================================================
+       NIGHT / DARK MODE: RICH FOREST EMERALD OVERRIDES
+       ============================================================ */
+    html.fm-dark-mode body,
+    body.fm-dark-mode {
+        background-color: #03110b !important;
+        color: #ecfdf5 !important;
+    }
+
+    html.fm-dark-mode .logo .brand-fresh,
+    body.fm-dark-mode .logo .brand-fresh {
+        color: #d1fae5;
+    }
+
+    html.fm-dark-mode .logo .brand-mart,
+    body.fm-dark-mode .logo .brand-mart {
+        color: #fde047;
+    }
+
+    html.fm-dark-mode .navbar,
+    body.fm-dark-mode .navbar {
+        background: linear-gradient(135deg, rgba(4, 34, 21, 0.90) 0%, rgba(12, 69, 43, 0.88) 100%);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+        border-bottom: 1px solid rgba(52, 211, 153, 0.30);
+    }
+
+    html.fm-dark-mode .nav-links a,
+    body.fm-dark-mode .nav-links a {
+        color: #ecfdf5 !important;
+    }
+
+    html.fm-dark-mode .nav-links a:hover,
+    body.fm-dark-mode .nav-links a:hover {
+        color: #fde047 !important;
+        background: rgba(16, 185, 129, 0.16);
+    }
+
+    html.fm-dark-mode .fm-corner-guest,
+    body.fm-dark-mode .fm-corner-guest {
+        background: rgba(16, 185, 129, 0.16);
+        color: #d1fae5;
+        border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    html.fm-dark-mode .fm-corner-logout,
+    body.fm-dark-mode .fm-corner-logout {
+        background: rgba(3, 20, 13, 0.72);
+        color: #ecfdf5;
+        border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    html.fm-dark-mode .fm-corner-theme,
+    body.fm-dark-mode .fm-corner-theme {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #03110b;
+        border-color: #6ee7b7;
+        border-radius: 6px 22px 6px 22px;
+        box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+    }
+
+    html.fm-dark-mode .fm-shape-1,
+    body.fm-dark-mode .fm-shape-1 {
+        background: radial-gradient(circle at 35% 35%, rgba(16, 185, 129, 0.34), rgba(6, 78, 59, 0.14) 58%, transparent 76%);
+        border: 2px dashed rgba(52, 211, 153, 0.45);
+        box-shadow: 0 0 90px rgba(16, 185, 129, 0.22);
+    }
+
+    html.fm-dark-mode .fm-shape-2,
+    body.fm-dark-mode .fm-shape-2 {
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.26) 0%, rgba(16, 185, 129, 0.12) 55%, transparent 76%);
+        border: 2.5px solid rgba(52, 211, 153, 0.38);
+        box-shadow: inset 0 0 70px rgba(16, 185, 129, 0.20), 0 0 90px rgba(16, 185, 129, 0.16);
+    }
+
+    html.fm-dark-mode .fm-shape-3,
+    body.fm-dark-mode .fm-shape-3 {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(5, 150, 105, 0.18));
+        border: 1.5px solid rgba(52, 211, 153, 0.35);
+    }
+
+    html.fm-dark-mode .fm-shape-4,
+    body.fm-dark-mode .fm-shape-4 {
+        background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.10));
+        border: 1.5px solid rgba(52, 211, 153, 0.34);
+    }
+
+    main, section, .catalog-container, footer {
+        position: relative;
+        z-index: 2;
+    }
+
+    html.fm-dark-mode .fm-common-modal-box,
+    body.fm-dark-mode .fm-common-modal-box {
+        background: #061b12;
+        color: #ecfdf5;
+        border: 1px solid rgba(52, 211, 153, 0.30);
+    }
+
+    html.fm-dark-mode .fm-common-modal-text,
+    body.fm-dark-mode .fm-common-modal-text {
+        color: #a7f3d0;
+    }
+
+    html.fm-dark-mode .fm-common-btn-cancel,
+    body.fm-dark-mode .fm-common-btn-cancel {
+        background: #0d2c1e;
+        color: #ecfdf5;
+        border-color: #1f5c40;
+    }
+
+    .fm-common-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(3px);
+        z-index: 4000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .fm-common-modal-backdrop.open {
+        display: flex;
+    }
+
+    .fm-common-modal-box {
+        width: 100%;
+        max-width: 360px;
+        background: #ecfdf5;
+        color: #063822;
+        border-radius: 16px;
+        padding: 22px 20px;
+        box-shadow: 0 20px 44px rgba(6, 56, 34, 0.28);
+        text-align: center;
+    }
+
+    .fm-common-modal-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .fm-common-modal-text {
+        font-size: 0.96rem;
+        color: #0f5132;
+        margin-bottom: 20px;
+    }
+
+    .fm-common-modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .fm-common-btn-cancel {
+        padding: 9px 18px;
+        border-radius: 10px;
+        border: 1px solid #a7f3d0;
+        background: #ffffff;
+        color: #063822;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .fm-common-btn-ok {
+        padding: 9px 20px;
+        border-radius: 10px;
+        border: none;
+        background: #e11d48;
+        color: #ffffff;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+    }
+</style>
+
+<script>
+    (function () {
+        const savedTheme = localStorage.getItem("fm_catalog_theme") || localStorage.getItem("fm_theme");
+        if (savedTheme === "dark") {
+            document.documentElement.classList.add("fm-dark-mode");
+        }
+    })();
+</script>
+
+{% set active_user = session.get("user_name") or session.get("username") or session.get("name") or (user.name if user is defined and user and user.name is defined else "") %}
+{% set is_home_page = (request.endpoint == 'home') %}
+
+<header class="navbar">
+    <a href="{{ url_for('home') }}" class="logo">
+        <span class="brand-fresh">Fresh</span><span class="brand-mart">Mart</span>
+    </a>
+
+    <nav class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ '#categories' if is_home_page else url_for('home') ~ '#categories' }}">Categories</a>
+        <a href="{{ '#products' if is_home_page else url_for('home') ~ '#products' }}" id="fmNavProductsLink">Products</a>
+        <a href="/myorder">Orders</a>
+        <a href="/cart">Cart</a>
+        <a href="#about" id="fmNavAboutLink">About</a>
+        <a href="/profile">Profile Edit</a>
+    </nav>
+
+    <div class="fm-corner-group">
+        <button type="button" class="fm-corner-btn fm-corner-theme" id="fmNavThemeToggle" title="Switch Night / Green Mode">🌿 Night</button>
+        <span class="fm-corner-guest" id="cornerUserName">{{ active_user if active_user else "Guest" }}</span>
+        <a href="{{ url_for('register') }}" class="fm-corner-btn fm-corner-register">Register</a>
+        <button type="button" class="fm-corner-btn fm-corner-logout" id="fmCommonLogoutBtn">Logout</button>
+    </div>
+</header>
+
+<div class="fm-common-modal-backdrop" id="fmCommonLogoutModal" role="dialog" aria-modal="true">
+    <div class="fm-common-modal-box">
+        <div class="fm-common-modal-title">Logout</div>
+        <p class="fm-common-modal-text">Are you sure you want to logout?</p>
+        <div class="fm-common-modal-actions">
+            <button type="button" class="fm-common-btn-cancel" id="fmCommonCancelLogout">Cancel</button>
+            <a href="/logout" class="fm-common-btn-ok" onclick="localStorage.removeItem('fm_user_name');">OK</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (!document.getElementById("fmAmbientShapesBg")) {
+            const shapesBg = document.createElement("div");
+            shapesBg.id = "fmAmbientShapesBg";
+            shapesBg.className = "fm-ambient-shapes-bg";
+            shapesBg.innerHTML = `
+                <div class="fm-shape-orb fm-shape-1"></div>
+                <div class="fm-shape-orb fm-shape-2"></div>
+                <div class="fm-shape-orb fm-shape-3"></div>
+                <div class="fm-shape-orb fm-shape-4"></div>
+            `;
+            document.body.prepend(shapesBg);
+
+            window.addEventListener("mousemove", function (e) {
+                const nx = (e.clientX / window.innerWidth - 0.5) * 24;
+                const ny = (e.clientY / window.innerHeight - 0.5) * 24;
+                const s1 = shapesBg.querySelector(".fm-shape-1");
+                const s2 = shapesBg.querySelector(".fm-shape-2");
+                if (s1) s1.style.marginLeft = `${nx}px`;
+                if (s2) s2.style.marginRight = `${-nx}px`;
+                if (s2) s2.style.marginBottom = `${-ny}px`;
+            });
+        }
+
+        const navThemeBtn = document.getElementById("fmNavThemeToggle");
+
+        function syncNavbarTheme(mode, showBanner) {
+            const isDark = mode === "dark";
+            document.documentElement.classList.toggle("fm-dark-mode", isDark);
+            document.body.classList.toggle("fm-dark-mode", isDark);
+            localStorage.setItem("fm_catalog_theme", isDark ? "dark" : "light");
+            localStorage.setItem("fm_theme", isDark ? "dark" : "light");
+            if (navThemeBtn) {
+                navThemeBtn.textContent = isDark ? "🌱 Fresh Green" : "🌿 Night";
+            }
+            if (showBanner) {
+                const pill = document.createElement("div");
+                pill.textContent = isDark ? "🌿 Night Emerald Mode Active" : "🌱 Fresh Green Glass Mode Active";
+                pill.style.cssText = "position:fixed; top:76px; right:20px; z-index:4500; padding:8px 16px; border-radius:20px 6px 20px 6px; background:linear-gradient(135deg,#062818,#0f5132); color:#fde047; border:1.5px solid #34d399; font-size:0.84rem; font-weight:800; box-shadow:0 10px 25px rgba(0,0,0,0.35); opacity:0; transform:translateY(-10px); transition:all 0.25s ease;";
+                document.body.appendChild(pill);
+                requestAnimationFrame(() => {
+                    pill.style.opacity = "1";
+                    pill.style.transform = "translateY(0)";
+                });
+                setTimeout(() => {
+                    pill.style.opacity = "0";
+                    setTimeout(() => pill.remove(), 250);
+                }, 1800);
+            }
+        }
+
+        const currentTheme = localStorage.getItem("fm_catalog_theme") || localStorage.getItem("fm_theme") || "light";
+        syncNavbarTheme(currentTheme, false);
+
+        if (navThemeBtn) {
+            navThemeBtn.addEventListener("click", function () {
+                const nextMode = document.body.classList.contains("fm-dark-mode") ? "light" : "dark";
+                syncNavbarTheme(nextMode, true);
+            });
+        }
+
+        const isDarkActive = document.body.classList.contains("fm-dark-mode");
+        const currentPath = window.location.pathname;
+        document.querySelectorAll(".nav-links a").forEach(link => {
+            const href = link.getAttribute("href");
+            if (href && href === currentPath) {
+                link.style.color = isDarkActive ? "#fde047" : "#063822";
+                link.style.borderBottom = "2.5px solid #f59e0b";
+            }
+        });
+
+        const cornerUserEl = document.getElementById("cornerUserName");
+        const serverUserName = "{{ active_user|e }}".trim();
+        if (cornerUserEl) {
+            if (serverUserName) {
+                cornerUserEl.textContent = serverUserName;
+                localStorage.setItem("fm_user_name", serverUserName);
+            } else {
+                const savedName = (localStorage.getItem("fm_user_name") || "").trim();
+                if (savedName) cornerUserEl.textContent = savedName;
+            }
+        }
+
+        const openLogoutBtn = document.getElementById("fmCommonLogoutBtn");
+        const cancelLogoutBtn = document.getElementById("fmCommonCancelLogout");
+        const logoutModal = document.getElementById("fmCommonLogoutModal");
+
+        if (openLogoutBtn && logoutModal) {
+            openLogoutBtn.addEventListener("click", function () {
+                logoutModal.classList.add("open");
+            });
+        }
+        if (cancelLogoutBtn && logoutModal) {
+            cancelLogoutBtn.addEventListener("click", function () {
+                logoutModal.classList.remove("open");
+            });
+        }
+        if (logoutModal) {
+            logoutModal.addEventListener("click", function (e) {
+                if (e.target === logoutModal) logoutModal.classList.remove("open");
+            });
+        }
+
+        const navProductsLink = document.getElementById("fmNavProductsLink");
+        const homeProductsSection = document.getElementById("products");
+        if (navProductsLink && homeProductsSection) {
+            navProductsLink.addEventListener("click", function (e) {
+                e.preventDefault();
+                homeProductsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+        }
+
+        const navAboutLink = document.getElementById("fmNavAboutLink");
+        if (navAboutLink) {
+            navAboutLink.addEventListener("click", function (e) {
+                const aboutEl = document.getElementById("about") || document.querySelector("footer");
+                if (aboutEl) {
+                    e.preventDefault();
+                    aboutEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            });
+        }
+    });
+</script>

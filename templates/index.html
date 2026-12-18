@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMart - Supermarket</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        section[id],
+        footer[id] {
+            scroll-margin-top: 76px;
+        }
+
+        body {
+            margin: 0;
+            padding-top: 0 !important;
+        }
+
+        .fm-scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            width: 0%;
+            background: linear-gradient(90deg, #16a34a, #f97316, #facc15, #22c55e, #fb923c, #fde047);
+            background-size: 200% 100%;
+            z-index: 2500;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.6);
+            animation: fmGreenOrangeYellowFlow 3s linear infinite;
+            transition: width 0.08s linear;
+        }
+
+        @keyframes fmGreenOrangeYellowFlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .fm-hero-slideshow {
+            position: relative;
+            width: 100%;
+            min-height: 82vh;
+            margin-top: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            background: #062818;
+        }
+
+        .fm-slide {
+            display: none;
+            width: 100%;
+            min-height: 82vh;
+            padding: 80px 8%;
+            position: relative;
+            z-index: 2;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .fm-slide::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(4, 24, 15, 0.42) 0%,
+                rgba(4, 24, 15, 0.16) 55%,
+                rgba(4, 24, 15, 0.04) 100%
+            );
+            z-index: 0;
+        }
+
+        .fm-slide .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 650px;
+            background: none;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        .fm-slide.active {
+            display: flex;
+            align-items: center;
+            animation: fmSlideBounceWave 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes fmSlideBounceWave {
+            0% { opacity: 0; transform: translateX(34px) scale(1.03); }
+            65% { opacity: 1; transform: translateX(-6px) scale(0.995); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes fmFloatTag {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(-1deg); }
+        }
+
+        .fm-slide-badge {
+            display: inline-block;
+            background: #f59e0b;
+            color: #062416;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            animation: fmFloatTag 2.8s ease-in-out infinite;
+        }
+
+        .fm-hero-slideshow h1 {
+            font-size: clamp(32px, 5vw, 54px);
+            line-height: 1.15;
+            color: #ffffff;
+            margin-bottom: 14px;
+            text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95);
+        }
+
+        .fm-hero-slideshow p {
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.7;
+            margin-bottom: 22px;
+            max-width: 610px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.88), 0 1px 3px rgba(0, 0, 0, 0.95);
+        }
+
+        .fm-slide-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .fm-slide-btn {
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .fm-slide-btn:hover {
+            transform: translateY(-3px) scale(1.03);
+        }
+
+        .fm-hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .fm-pill {
+            background: rgba(4, 24, 15, 0.72);
+            color: #fef3c7;
+            border: 1px solid rgba(254, 243, 199, 0.45);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .fm-pill:hover {
+            transform: translateY(-3px) scale(1.04);
+        }
+
+        .fm-slide-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 4;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: rgba(4, 24, 15, 0.65);
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .fm-slide-arrow:hover {
+            background: var(--primary);
+            color: #ffffff;
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .fm-prev { left: 18px; }
+        .fm-next { right: 18px; }
+
+        .fm-dots {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+            display: flex;
+            gap: 9px;
+        }
+
+        .fm-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            background: rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            transition: all 0.28s ease;
+        }
+
+        .fm-dot.active {
+            width: 28px;
+            border-radius: 999px;
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .category-card {
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+            padding: 14px 12px;
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.25s ease;
+        }
+
+        .category-card:hover,
+        .category-card.selected {
+            transform: translateY(-7px) rotate(-1.5deg) scale(1.02);
+            border-color: #d97706;
+        }
+
+        .fm-cat-img-box {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+            box-shadow: 0 6px 14px rgba(15, 81, 50, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.3s ease, border-color 0.25s ease;
+        }
+
+        .category-card:hover .fm-cat-img-box,
+        .category-card.selected .fm-cat-img-box {
+            transform: scale(1.08);
+            border-color: #f59e0b;
+        }
+
+        .fm-cat-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .fm-cat-items-preview {
+            font-size: 0.78rem;
+            line-height: 1.4;
+            color: var(--text-muted, #475569);
+            margin: 0;
+        }
+
+        .fm-cat-detail-panel {
+            display: none;
+            margin-top: 20px;
+            padding: 18px 22px;
+            border-radius: 14px;
+            background: #f0fdf4;
+            border: 1.5px solid #86efac;
+        }
+
+        .fm-cat-detail-panel.open {
+            display: block;
+        }
+
+        .fm-cat-chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0 14px;
+        }
+
+        .fm-cat-item-chip {
+            background: #ffffff;
+            color: #062818;
+            border: 1px solid #86efac;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .fm-cat-go-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: #0f5132;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .fm-reveal {
+            opacity: 1;
+            transform: none;
+        }
+
+        @keyframes fmCardPop {
+            0% { opacity: 0; transform: scale(0.93) translateY(16px); }
+            70% { transform: scale(1.02) translateY(-2px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        #homeProductGrid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(210px, 1fr));
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 1024px) {
+            #homeProductGrid {
+                grid-template-columns: repeat(2, minmax(210px, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            #homeProductGrid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        #homeProductGrid .product-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            width: 100%;
+            animation: fmCardPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        #homeProductGrid .product-card:hover {
+            transform: translateY(-8px) rotate(1deg) scale(1.015);
+            box-shadow: 0 14px 26px rgba(15, 81, 50, 0.14);
+        }
+
+        #homeProductGrid .product-image {
+            width: 100%;
+            height: 165px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #f8fafc;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+
+        #homeProductGrid .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+
+        #homeProductGrid .product-card:hover .product-image img {
+            transform: scale(1.06);
+        }
+
+        .product-stock {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 4px 0 10px;
+        }
+
+        .fm-view-all-row {
+            margin-top: 26px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .fm-view-all-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 24px;
+            border-radius: 10px;
+            background: var(--primary, #0f5132);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.96rem;
+            border: 1px solid var(--primary, #0f5132);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .fm-view-all-btn:hover {
+            background: var(--primary-dark, #0a3a24);
+            transform: translateY(-3px) scale(1.03);
+        }
+
+        .fm-view-arrow {
+            font-size: 1.1rem;
+            transition: transform 0.25s ease;
+        }
+
+        .fm-view-all-btn:hover .fm-view-arrow {
+            transform: translateX(5px);
+        }
+
+        .fm-voice-widget {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(6, 40, 24, 0.94);
+            color: #ffffff;
+            border: 1.5px solid #f59e0b;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .fm-voice-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 6px 14px;
+            background: #f59e0b;
+            color: #062416;
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .fm-voice-btn:hover {
+            background: #fbbf24;
+        }
+
+        @media (max-width: 600px) {
+            .fm-slide {
+                padding: 58px 7% 64px;
+            }
+            .fm-slide-arrow {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="fm-scroll-progress" id="fmScrollProgress"></div>
+
+    {% include 'navbar.html' %}
+
+    <section class="fm-hero-slideshow" id="heroSlideshow">
+        <button type="button" class="fm-slide-arrow fm-prev" id="prevSlide" aria-label="Previous Slide">‹</button>
+        <button type="button" class="fm-slide-arrow fm-next" id="nextSlide" aria-label="Next Slide">›</button>
+
+        <div class="fm-slide active" data-bg="{{ url_for('static', filename='images/slide1.jpg') }}">
+            <div class="hero-content">
+                <span class="fm-slide-badge">Daily Farm & Pantry Picks</span>
+                <h1>Fresh Products, Better Living!</h1>
+                <p>
+                    Shop your everyday groceries in one place.
+                    Find fresh vegetables, fruits, snacks and
+                    household essentials at great prices.
+                </p>
+                <div class="fm-slide-actions">
+                    <a href="{{ url_for('products') }}" class="shop-btn fm-slide-btn">Explore Products →</a>
+                </div>
+                <div class="fm-hero-meta">
+                    <span class="fm-pill">{{ products|length }} Live Items in Store</span>
+                    <span class="fm-pill">Instant Cart & Offers</span>
+                    <span class="fm-pill">Doorstep Delivery Tracking</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="fm-slide" data-bg="{{ url_for('static', filename='images/slide2.jpg') }}">
+            <div class="hero-content">
+                <span class="fm-slide-badge">Smart Savings & Offers</span>
+                <h1>Big Value on Daily Essentials</h1>
+                <p>
+                    Stock up on rice, oil, beverages, and dairy products with
+                    eligible checkout discounts and clear order summaries.
+                </p>
+                <div class="fm-slide-actions">
+                    <a href="{{ url_for('products') }}" class="shop-btn fm-slide-btn">Explore Products →</a>
+                </div>
+                <div class="fm-hero-meta">
+                    <span class="fm-pill">Eligible Checkout Discounts</span>
+                    <span class="fm-pill">Instant Digital Receipts</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="fm-slide" data-bg="{{ url_for('static', filename='images/slide3.jpg') }}">
+            <div class="hero-content">
+                <span class="fm-slide-badge">Simple & Secure Orders</span>
+                <h1>Easy Shopping From Cart to Home</h1>
+                <p>
+                    Filter categories in one tap, update delivery details anytime,
+                    and track your order status effortlessly.
+                </p>
+                <div class="fm-slide-actions">
+                    <a href="{{ url_for('products') }}" class="shop-btn fm-slide-btn">Explore Products →</a>
+                </div>
+                <div class="fm-hero-meta">
+                    <span class="fm-pill">Editable Delivery Address</span>
+                    <span class="fm-pill">Safe Account Checkout</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="fm-slide" data-bg="{{ url_for('static', filename='images/slide4.jpg') }}">
+            <div class="hero-content">
+                <span class="fm-slide-badge">Eco Bulk, Dairy & Smart Pickup</span>
+                <h1>Natural Goods & Smart Store Pickup</h1>
+                <p>
+                    Explore eco-friendly bulk nuts, plant-based and dairy milks,
+                    and quick online order pickup designed for effortless shopping.
+                </p>
+                <div class="fm-slide-actions">
+                    <a href="{{ url_for('products') }}" class="shop-btn fm-slide-btn">Explore Products →</a>
+                </div>
+                <div class="fm-hero-meta">
+                    <span class="fm-pill">Eco-Friendly Bulk Aisles</span>
+                    <span class="fm-pill">Dairy & Plant-Based Picks</span>
+                    <span class="fm-pill">Smart Pickup & Ordering</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="fm-dots" id="heroDots">
+            <button type="button" class="fm-dot active" data-slide="0" aria-label="Slide 1"></button>
+            <button type="button" class="fm-dot" data-slide="1" aria-label="Slide 2"></button>
+            <button type="button" class="fm-dot" data-slide="2" aria-label="Slide 3"></button>
+            <button type="button" class="fm-dot" data-slide="3" aria-label="Slide 4"></button>
+        </div>
+    </section>
+
+    <section class="section fm-reveal" id="categories">
+        <h2 class="section-title">Shop By Category</h2>
+        <p class="section-subtitle">Click any category to see what items belong in it</p>
+
+        <div class="category-grid">
+            <div class="category-card" data-category="Rice" data-items="Ponni Rice, Basmati Rice, Idli Rice, Brown Rice">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/rice.jpg') }}" alt="Rice">
+                </div>
+                <h3>Rice</h3>
+                <p class="fm-cat-items-preview">Ponni, Basmati, Idli & Brown Rice</p>
+            </div>
+
+            <div class="category-card" data-category="Lentils & Pulses" data-items="Toor Dal, Moong Dal, Urad Dal, Chickpeas (Kadalai)">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/lentils.jpg') }}" alt="Lentils & Pulses">
+                </div>
+                <h3>Lentils & Pulses</h3>
+                <p class="fm-cat-items-preview">Toor, Moong, Urad Dal & Chickpeas</p>
+            </div>
+
+            <div class="category-card" data-category="Nuts" data-items="Almonds (Badam), Cashews, Walnuts, Pistachios, Raisins">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/nuts.jpg') }}" alt="Nuts">
+                </div>
+                <h3>Nuts</h3>
+                <p class="fm-cat-items-preview">Almonds, Cashews, Walnuts & Raisins</p>
+            </div>
+
+            <div class="category-card" data-category="Oil" data-items="Sunflower Oil, Groundnut Oil, Gingelly Oil, Coconut Oil">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/oil.jpg') }}" alt="Oil">
+                </div>
+                <h3>Oil</h3>
+                <p class="fm-cat-items-preview">Sunflower, Groundnut & Gingelly Oil</p>
+            </div>
+
+            <div class="category-card" data-category="Butter & Paneer" data-items="Fresh Butter, Malai Paneer, Ghee, Cheese Cubes">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/butter-paneer.jpg') }}" alt="Butter & Paneer">
+                </div>
+                <h3>Butter & Paneer</h3>
+                <p class="fm-cat-items-preview">Butter, Fresh Paneer, Ghee & Cheese</p>
+            </div>
+
+            <div class="category-card" data-category="Ice Cream" data-items="Vanilla Tub, Chocolate Cone, Mango Kulfi, Strawberry Cup">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/ice-cream.jpg') }}" alt="Ice Cream">
+                </div>
+                <h3>Ice Cream</h3>
+                <p class="fm-cat-items-preview">Tubs, Cones, Cups & Kulfi</p>
+            </div>
+
+            <div class="category-card" data-category="Snacks" data-items="Biscuits, Mixture, Chips, Namkeen, Rusks">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/snacks.jpg') }}" alt="Snacks">
+                </div>
+                <h3>Snacks</h3>
+                <p class="fm-cat-items-preview">Biscuits, Chips, Mixture & Namkeen</p>
+            </div>
+
+            <div class="category-card" data-category="Beverages" data-items="Tea Powder, Filter Coffee, Juices, Health Drinks">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/beverages.jpg') }}" alt="Beverages">
+                </div>
+                <h3>Beverages</h3>
+                <p class="fm-cat-items-preview">Tea, Coffee, Juices & Health Drinks</p>
+            </div>
+
+            <div class="category-card" data-category="Vegetables" data-items="Tomato, Onion, Potato, Carrot, Beans, Greens">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/vegetables.jpg') }}" alt="Vegetables">
+                </div>
+                <h3>Vegetables</h3>
+                <p class="fm-cat-items-preview">Tomato, Onion, Potato, Carrot & Greens</p>
+            </div>
+
+            <div class="category-card" data-category="Fruits" data-items="Apple, Banana, Orange, Pomegranate, Grapes">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/fruits.jpg') }}" alt="Fruits">
+                </div>
+                <h3>Fruits</h3>
+                <p class="fm-cat-items-preview">Apple, Banana, Orange & Grapes</p>
+            </div>
+
+            <div class="category-card" data-category="Dairy" data-items="Fresh Milk, Curd, Butter, Paneer, Ghee">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/dairy.jpg') }}" alt="Dairy Products">
+                </div>
+                <h3>Dairy Products</h3>
+                <p class="fm-cat-items-preview">Milk, Curd, Butter, Paneer & Ghee</p>
+            </div>
+
+            <div class="category-card" data-category="Household" data-items="Dishwash Gel, Detergent, Floor Cleaner, Soaps">
+                <div class="fm-cat-img-box">
+                    <img src="{{ url_for('static', filename='images/products/household.jpg') }}" alt="Household">
+                </div>
+                <h3>Household</h3>
+                <p class="fm-cat-items-preview">Detergent, Dishwash, Cleaner & Soaps</p>
+            </div>
+        </div>
+
+        <div class="fm-cat-detail-panel" id="categoryDetailPanel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                <h3 id="selectedCategoryTitle" style="margin:0;color:#0f5132;">Category Items</h3>
+                <button type="button" onclick="document.getElementById('categoryDetailPanel').classList.remove('open');" style="background:none;border:none;font-size:18px;font-weight:bold;cursor:pointer;color:#0f5132;">✕</button>
+            </div>
+            <p style="margin:8px 0 0;font-size:0.9rem;color:#334155;">Items included in this category:</p>
+            <div class="fm-cat-chip-list" id="selectedCategoryChips"></div>
+            <a href="{{ url_for('products') }}" class="fm-cat-go-btn" id="selectedCategoryGoLink">Browse Products →</a>
+        </div>
+    </section>
+
+    <section class="section fm-reveal" id="products">
+        <a href="#products" style="text-decoration:none;color:inherit;">
+            <h2 class="section-title">Products</h2>
+        </a>
+
+        <div class="product-grid" id="homeProductGrid">
+            {% for product in products[:4] %}
+            <div class="product-card"
+                 data-name="{{ (product.name or '')|lower }}"
+                 data-category="{{ (product.category_name or 'general')|lower }}">
+                <div class="product-image">
+                    {% if product.image %}
+                        <img src="{{ url_for('static', filename='images/products/' + product.image) }}" alt="{{ product.name }}">
+                    {% endif %}
+                </div>
+                <h3 class="product-name">{{ product.name }}</h3>
+                <p class="product-category">{{ product.category_name or 'General' }}</p>
+                <p class="product-price">₹{{ "%.2f"|format(product.price) }} {% if product.unit %}/ {{ product.unit }}{% endif %}</p>
+                {% if product.stock_quantity is defined %}
+                <p class="product-stock">Stock: {{ product.stock_quantity }}</p>
+                {% endif %}
+                <a href="{{ url_for('products') }}">View</a>
+            </div>
+            {% else %}
+            <p>No products available currently.</p>
+            {% endfor %}
+        </div>
+
+        <div class="fm-view-all-row">
+            <a href="{{ url_for('products') }}" class="fm-view-all-btn">
+                <span>View</span>
+                <span class="fm-view-arrow">→</span>
+            </a>
+        </div>
+    </section>
+
+    {% include 'common_about.html' %}
+
+    <div class="fm-voice-widget" id="fmVoiceWidget">
+        <span>Welcome Voice</span>
+        <button type="button" class="fm-voice-btn" id="fmVoiceToggleBtn">Play</button>
+        <audio id="fmWelcomeAudio" src="{{ url_for('static', filename='audio/welcome.mp3') }}" preload="auto"></audio>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const progressBar = document.getElementById("fmScrollProgress");
+            window.addEventListener("scroll", function () {
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+                if (progressBar) progressBar.style.width = pct + "%";
+            });
+
+            const slides = Array.from(document.querySelectorAll("#heroSlideshow .fm-slide"));
+            const dots = Array.from(document.querySelectorAll("#heroDots .fm-dot"));
+            const prevBtn = document.getElementById("prevSlide");
+            const nextBtn = document.getElementById("nextSlide");
+
+            slides.forEach(slide => {
+                if (slide.dataset.bg) {
+                    slide.style.backgroundImage = `url('${slide.dataset.bg}')`;
+                }
+            });
+
+            let slideIndex = 0;
+            let slideTimer = null;
+
+            function showSlide(index) {
+                if (!slides.length) return;
+                slideIndex = (index + slides.length) % slides.length;
+                slides.forEach((s, i) => {
+                    s.classList.remove("active");
+                    void s.offsetWidth;
+                    s.classList.toggle("active", i === slideIndex);
+                });
+                dots.forEach((d, i) => d.classList.toggle("active", i === slideIndex));
+            }
+
+            function startAutoSlide() {
+                if (slideTimer) clearInterval(slideTimer);
+                slideTimer = setInterval(() => showSlide(slideIndex + 1), 4500);
+            }
+
+            if (prevBtn) prevBtn.addEventListener("click", () => { showSlide(slideIndex - 1); startAutoSlide(); });
+            if (nextBtn) nextBtn.addEventListener("click", () => { showSlide(slideIndex + 1); startAutoSlide(); });
+            dots.forEach(dot => {
+                dot.addEventListener("click", () => {
+                    showSlide(Number(dot.dataset.slide));
+                    startAutoSlide();
+                });
+            });
+
+            startAutoSlide();
+
+            const categoryTiles = document.querySelectorAll(".category-card[data-category]");
+            const detailPanel = document.getElementById("categoryDetailPanel");
+            const selectedTitle = document.getElementById("selectedCategoryTitle");
+            const selectedChips = document.getElementById("selectedCategoryChips");
+            const selectedGoLink = document.getElementById("selectedCategoryGoLink");
+            const productsBaseUrl = "{{ url_for('products') }}";
+
+            categoryTiles.forEach(tile => {
+                tile.addEventListener("click", function () {
+                    categoryTiles.forEach(c => c.classList.remove("selected"));
+                    tile.classList.add("selected");
+
+                    const catName = (tile.dataset.category || "").trim();
+                    const rawItems = (tile.dataset.items || "").split(",").map(s => s.trim()).filter(Boolean);
+
+                    if (selectedTitle) selectedTitle.textContent = catName + " — Items in this Category";
+                    if (selectedChips) {
+                        selectedChips.innerHTML = rawItems
+                            .map(item => `<span class="fm-cat-item-chip">${item}</span>`)
+                            .join("");
+                    }
+                    if (selectedGoLink) {
+                        selectedGoLink.href = productsBaseUrl + "?category=" + encodeURIComponent(catName);
+                        selectedGoLink.textContent = "Open " + catName + " Products →";
+                    }
+                    if (detailPanel) {
+                        detailPanel.classList.add("open");
+                        detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    }
+                });
+            });
+
+            const welcomeAudio = document.getElementById("fmWelcomeAudio");
+            const voiceToggleBtn = document.getElementById("fmVoiceToggleBtn");
+            let autoPlayed = false;
+
+            function startVoiceRecord() {
+                if (!welcomeAudio || autoPlayed) return;
+                welcomeAudio.play().then(() => {
+                    autoPlayed = true;
+                    if (voiceToggleBtn) voiceToggleBtn.textContent = "Pause";
+                }).catch(() => {});
+            }
+
+            if (welcomeAudio && voiceToggleBtn) {
+                startVoiceRecord();
+                document.addEventListener("click", function firstTap(e) {
+                    if (e.target !== voiceToggleBtn) startVoiceRecord();
+                }, { once: true });
+
+                voiceToggleBtn.addEventListener("click", function () {
+                    if (welcomeAudio.paused) {
+                        welcomeAudio.play();
+                        autoPlayed = true;
+                        voiceToggleBtn.textContent = "Pause";
+                    } else {
+                        welcomeAudio.pause();
+                        voiceToggleBtn.textContent = "Play";
+                    }
+                });
+
+                welcomeAudio.addEventListener("ended", function () {
+                    voiceToggleBtn.textContent = "Play";
+                });
+            }
+        });
+    </script>
+</body>
+</html>

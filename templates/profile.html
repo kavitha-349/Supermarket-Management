@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - FreshMart</title>
+    <style>
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f3f8f5; color: #0f172a; }
+
+        .fm-top-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 6%; background: linear-gradient(135deg, #062918 0%, #0b462a 100%); color: #ffffff; border-bottom: 2px solid #f59e0b; }
+        .fm-left-controls { display: flex; align-items: center; gap: 12px; }
+        .fm-left-controls h2 { margin: 0; font-size: 1.35rem; color: #ffffff; }
+        .fm-menu-trigger { width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.14); color: #ffffff; font-size: 1.3rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .fm-user-pill { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); color: #fde68a; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+        .fm-nav-links { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .fm-nav-links a { color: #ecfdf5; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+
+        .fm-drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 3000; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease; }
+        .fm-drawer-backdrop.open { opacity: 1; visibility: visible; }
+        .fm-side-drawer { position: fixed; top: 0; left: -330px; width: 310px; max-width: 86vw; height: 100vh; background: linear-gradient(180deg, #062918 0%, #0b462a 100%); color: #ecfdf5; z-index: 3100; padding: 22px 18px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; transition: left 0.3s ease; }
+        .fm-side-drawer.open { left: 0; }
+        .fm-drawer-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.18); }
+        .fm-drawer-user { font-size: 0.94rem; font-weight: 800; color: #fde68a; }
+        .fm-drawer-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #ffffff; cursor: pointer; }
+        .fm-drawer-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-radius: 999px; text-decoration: none; color: #ffffff; font-weight: 600; font-size: 0.94rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); }
+        .fm-drawer-item:hover { background: #f59e0b; color: #062416; }
+        .fm-drawer-logout { margin-top: 10px; padding: 12px 16px; border-radius: 999px; border: 1px solid #fecdd3; background: linear-gradient(135deg, #e11d48 0%, #be1239 100%); color: #ffffff; font-weight: 800; font-size: 0.94rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; }
+
+        .profile-wrap { max-width: 960px; margin: 28px auto; padding: 0 18px; }
+        .profile-card { background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 10px 26px rgba(6, 40, 24, 0.08); margin-bottom: 24px; border: 1px solid #d1fae5; }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+        .card-head h1, .card-head h2 { margin: 0; color: #063822; font-size: 1.3rem; }
+
+        .btn-edit { padding: 9px 18px; border-radius: 10px; border: none; background: #0f5132; color: #ffffff; font-weight: 700; cursor: pointer; }
+        .btn-save { padding: 10px 20px; border-radius: 10px; border: none; background: #0f5132; color: #ffffff; font-weight: 700; cursor: pointer; }
+        .btn-cancel { padding: 10px 18px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-weight: 700; cursor: pointer; }
+
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .info-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; }
+        .info-box small { display: block; color: #475569; margin-bottom: 4px; }
+        .info-box strong { font-size: 1rem; color: #062918; }
+
+        .edit-form-panel { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+        .edit-form-panel.open { display: block; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; color: #0f172a; }
+        .form-group input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.96rem; }
+        .form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .purchased-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .purchased-table th, .purchased-table td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #e2e8f0; font-size: 0.94rem; }
+        .purchased-table th { color: #063822; background: #f0fdf4; }
+        .empty-text { color: #64748b; margin: 8px 0 0; }
+
+        .flash-msg { padding: 12px 16px; border-radius: 10px; background: #ecfdf5; border: 1px solid #6ee7b7; color: #064e3b; font-weight: 600; margin-bottom: 16px; }
+
+        .fm-common-about { margin-top: 32px; background: linear-gradient(135deg, #063822 0%, #0f5132 100%); color: #ecfdf5; border-radius: 18px; padding: 26px 24px; border-top: 3px solid #f59e0b; }
+        .fm-common-about h2 { color: #ffffff; font-size: 1.35rem; margin-bottom: 8px; }
+        .fm-common-about p { color: #d1fae5; font-size: 0.94rem; line-height: 1.65; margin-bottom: 14px; }
+        .fm-about-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+        .fm-about-chip { background: rgba(255,255,255,0.12); border: 1px solid rgba(253,230,138,0.35); color: #fef3c7; padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; }
+
+        .fm-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 4000; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .fm-modal-backdrop.open { display: flex; }
+        .fm-modal-box { width: 100%; max-width: 360px; background: #ffffff; color: #0f172a; border-radius: 16px; padding: 22px 20px; text-align: center; }
+        .fm-modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+        .fm-modal-text { font-size: 0.96rem; color: #475569; margin-bottom: 20px; }
+        .fm-modal-actions { display: flex; gap: 10px; justify-content: center; }
+        .fm-btn-cancel { padding: 9px 18px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-weight: 700; cursor: pointer; }
+        .fm-btn-ok { padding: 9px 20px; border-radius: 10px; border: none; background: #e11d48; color: #ffffff; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    
+    </style>
+
+</head>
+<body>
+     {% include 'navbar.html' %}
+    <main class="profile-wrap">
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash-msg">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="profile-card">
+            <div class="card-head">
+                <h1>My Profile</h1>
+                <button type="button" class="btn-edit" id="openEditProfileBtn">Edit</button>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <small>Name</small>
+                    <strong>{{ customer_info.name or '-' }}</strong>
+                </div>
+                <div class="info-box">
+                    <small>Phone Number</small>
+                    <strong>{{ customer_info.phone or '-' }}</strong>
+                </div>
+                <div class="info-box">
+                    <small>Email</small>
+                    <strong>{{ customer_info.email or '-' }}</strong>
+                </div>
+                <div class="info-box">
+                    <small>Password</small>
+                    <strong>••••••••</strong>
+                </div>
+            </div>
+
+            <div class="edit-form-panel" id="editProfilePanel">
+                <form action="{{ url_for('user_dashboard') }}" method="POST">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="editName">Name</label>
+                            <input type="text" id="editName" name="name" value="{{ customer_info.name or '' }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editPhone">Phone Number</label>
+                            <input type="text" id="editPhone" name="phone" value="{{ customer_info.phone or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="editEmail">Email</label>
+                            <input type="email" id="editEmail" name="email" value="{{ customer_info.email or '' }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editPassword">New Password (optional)</label>
+                            <input type="password" id="editPassword" name="password" placeholder="Leave blank to keep current password">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">Save Changes</button>
+                        <button type="button" class="btn-cancel" id="cancelEditProfileBtn">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="profile-card">
+            <div class="card-head">
+                <h2>Purchased Items</h2>
+            </div>
+
+            {% if purchased_items %}
+            <table class="purchased-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Quantity</th>
+                        <th>Total Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in purchased_items %}
+                    <tr>
+                        <td>{{ item.product_name or 'Item' }}</td>
+                        <td>{{ item.total_qty }} {{ item.unit or '' }}</td>
+                        <td>₹{{ "%.2f"|format(item.total_spent or 0) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty-text">No items purchased yet.</p>
+            {% endif %}
+        </section>
+
+        <section >
+           {% include 'common_about.html' %}
+        </section>
+    </main>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const openDrawerBtn = document.getElementById("fmOpenDrawer");
+        const closeDrawerBtn = document.getElementById("fmCloseDrawer");
+        const sideDrawer = document.getElementById("fmSideDrawer");
+        const drawerBackdrop = document.getElementById("fmDrawerBackdrop");
+        const openLogoutBtn = document.getElementById("fmOpenLogoutModal");
+        const cancelLogoutBtn = document.getElementById("fmCancelLogout");
+        const logoutModal = document.getElementById("fmLogoutModal");
+
+        function openDrawer() { if (sideDrawer) sideDrawer.classList.add("open"); if (drawerBackdrop) drawerBackdrop.classList.add("open"); }
+        function closeDrawer() { if (sideDrawer) sideDrawer.classList.remove("open"); if (drawerBackdrop) drawerBackdrop.classList.remove("open"); }
+
+        if (openDrawerBtn) openDrawerBtn.addEventListener("click", openDrawer);
+        if (closeDrawerBtn) closeDrawerBtn.addEventListener("click", closeDrawer);
+        if (drawerBackdrop) drawerBackdrop.addEventListener("click", closeDrawer);
+        if (openLogoutBtn) openLogoutBtn.addEventListener("click", function () { closeDrawer(); if (logoutModal) logoutModal.classList.add("open"); });
+        if (cancelLogoutBtn) cancelLogoutBtn.addEventListener("click", function () { if (logoutModal) logoutModal.classList.remove("open"); });
+        if (logoutModal) logoutModal.addEventListener("click", function (e) { if (e.target === logoutModal) logoutModal.classList.remove("open"); });
+
+        const openEditBtn = document.getElementById("openEditProfileBtn");
+        const cancelEditBtn = document.getElementById("cancelEditProfileBtn");
+        const editPanel = document.getElementById("editProfilePanel");
+
+        if (openEditBtn && editPanel) {
+            openEditBtn.addEventListener("click", function () {
+                editPanel.classList.toggle("open");
+            });
+        }
+        if (cancelEditBtn && editPanel) {
+            cancelEditBtn.addEventListener("click", function () {
+                editPanel.classList.remove("open");
+            });
+        }
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FreshMart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-page">
+
+    <button type="button" class="theme-corner-btn" id="themeToggleBtn" aria-label="Toggle dark or light mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">Dark</span>
+    </button>
+
+    <div class="auth-card anim-card">
+        <div class="auth-top-bar">
+            <span class="auth-brand-tag">Fresh<span>Mart</span></span>
+            <a href="{{ url_for('home') }}" class="auth-home-link">← Home</a>
+        </div>
+
+        <h2>Sign In</h2>
+        <p class="auth-subtitle" id="roleSubtitle">Login to your customer account</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="auth-alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('user_login') }}" id="loginForm">
+            {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+            {% endif %}
+
+            <div class="role-grid" role="radiogroup" aria-label="Select Login Role">
+                <div class="role-item">
+                    <input type="radio" id="roleCustomer" name="role" value="customer" checked>
+                    <label class="role-pill" for="roleCustomer">
+                        <span>Customer</span>
+                        <span class="role-pill-dot"></span>
+                    </label>
+                </div>
+                <div class="role-item">
+                    <input type="radio" id="roleEmployee" name="role" value="employee">
+                    <label class="role-pill" for="roleEmployee">
+                        <span>Employee</span>
+                        <span class="role-pill-dot"></span>
+                    </label>
+                </div>
+                <div class="role-item">
+                    <input type="radio" id="roleSupplier" name="role" value="supplier">
+                    <label class="role-pill" for="roleSupplier">
+                        <span>Supplier</span>
+                        <span class="role-pill-dot"></span>
+                    </label>
+                </div>
+                <div class="role-item">
+                    <input type="radio" id="roleAdmin" name="role" value="admin">
+                    <label class="role-pill" for="roleAdmin">
+                        <span>Admin</span>
+                        <span class="role-pill-dot"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="role-hint-strip">
+                <span>Selected Access</span>
+                <span class="role-hint-badge" id="roleBadge">Customer Account</span>
+            </div>
+
+            <div class="auth-group">
+                <label for="identifierInput" id="identifierLabel">Email Address</label>
+                <input type="email" id="identifierInput" name="email" placeholder="Enter your email" required>
+            </div>
+<div class="auth-group">
+                <label for="passwordInput">Password</label>
+                <div class="password-box">
+                    <input type="password" id="passwordInput" name="password" placeholder="Enter your password" required>
+                    <button type="button" class="password-toggle-btn" data-target="passwordInput" aria-label="Show password">👁️</button>
+                </div>
+            </div>
+
+            <button type="submit" class="auth-btn anim-btn" id="loginButton">Login as Customer</button>
+        </form>
+
+        <div class="auth-footer" id="registerFooter">
+            New customer? <a href="{{ url_for('register') }}">Create an account</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const body = document.body;
+            const themeBtn = document.getElementById("themeToggleBtn");
+            const themeIcon = document.getElementById("themeIcon");
+            const themeText = document.getElementById("themeText");
+            const savedTheme = localStorage.getItem("freshmart_auth_theme");
+
+            function applyTheme(isDark) {
+                body.classList.toggle("dark-mode", isDark);
+                if (themeIcon) themeIcon.textContent = isDark ? "☀️" : "🌙";
+                if (themeText) themeText.textContent = isDark ? "Light" : "Dark";
+                localStorage.setItem("freshmart_auth_theme", isDark ? "dark" : "light");
+            }
+
+            applyTheme(savedTheme === "dark");
+
+            if (themeBtn) {
+                themeBtn.addEventListener("click", function () {
+                    applyTheme(!body.classList.contains("dark-mode"));
+                });
+            }
+
+            const roleInputs = document.querySelectorAll('input[name="role"]');
+            const subtitleEl = document.getElementById("roleSubtitle");
+            const badgeEl = document.getElementById("roleBadge");
+            const labelEl = document.getElementById("identifierLabel");
+            const inputEl = document.getElementById("identifierInput");
+            const buttonEl = document.getElementById("loginButton");
+            const footerEl = document.getElementById("registerFooter");
+
+            const roleConfig = {
+                customer: {
+                    badge: "Customer Account",
+                    subtitle: "Login to your customer account",
+                    label: "Email Address",
+                    type: "email",
+                    name: "email",
+                    placeholder: "Enter your email",
+                    buttonText: "Login as Customer",
+                    showRegister: true
+                },
+                employee: {
+                    badge: "Staff Portal",
+                    subtitle: "Login to your employee portal",
+                    label: "Assigned Email ID",
+                    type: "email",
+                    name: "email",
+                    placeholder: "Enter employee email provided by Admin",
+                    buttonText: "Login as Employee",
+                    showRegister: false
+                },
+                supplier: {
+                    badge: "Vendor Portal",
+                    subtitle: "Login to your supplier portal",
+                    label: "Assigned Email ID",
+                    type: "email",
+                    name: "email",
+                    placeholder: "Enter supplier email provided by Admin",
+                    buttonText: "Login as Supplier",
+                    showRegister: false
+                },
+                admin: {
+                    badge: "Control Panel",
+                    subtitle: "Login to the admin management panel",
+                    label: "Admin Username",
+                    type: "text",
+                    name: "username",
+                    placeholder: "Enter admin username",
+                    buttonText: "Login as Admin",
+                    showRegister: false
+                }
+            };
+
+            function applyRole(role) {
+                const cfg = roleConfig[role] || roleConfig.customer;
+                if (badgeEl) badgeEl.textContent = cfg.badge;
+                if (subtitleEl) subtitleEl.textContent = cfg.subtitle;
+                if (labelEl) labelEl.textContent = cfg.label;
+                if (inputEl) {
+                    inputEl.type = cfg.type;
+                    inputEl.name = cfg.name;
+                    inputEl.placeholder = cfg.placeholder;
+                }
+                if (buttonEl) buttonEl.textContent = cfg.buttonText;
+                if (footerEl) footerEl.style.display = cfg.showRegister ? "block" : "none";
+            }
+
+            roleInputs.forEach(function (radio) {
+                radio.addEventListener("change", function () {
+                    if (this.checked) applyRole(this.value);
+                });
+            });
+
+            const checked = document.querySelector('input[name="role"]:checked');
+            applyRole(checked ? checked.value : "customer");
+        });
+        document.querySelectorAll(".password-toggle-btn").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const input = document.getElementById(btn.getAttribute("data-target"));
+                    if (!input) return;
+                    const isHidden = input.type === "password";
+                    input.type = isHidden ? "text" : "password";
+                    btn.textContent = isHidden ? "🙈" : "👁️";
+                    btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+                });
+            });
+    </script>
+</body>
+</html>

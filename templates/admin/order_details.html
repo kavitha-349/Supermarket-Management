@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order #{{ order.id }} - FreshMart Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_orders.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-unified.css') }}">
+</head>
+<body class="admin-body">
+
+    <header class="admin-header">
+        <h2>FreshMart Admin</h2>
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_orders') }}" class="active">Orders</a>
+            <a href="{{ url_for('inventory') }}">Inventory</a>
+            <a href="{{ url_for('add_product') }}">Add Product</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </header>
+
+    <main class="admin-container">
+        <div class="top-bar anim-fade">
+            <div>
+                <h1>Order #{{ order.id }}</h1>
+                <p>Placed on {{ order.order_date }} — Status: <strong>{{ order.status }}</strong></p>
+            </div>
+            <a href="{{ url_for('admin_orders') }}" style="padding: 8px 14px; text-decoration: none; border: 1px solid #333; border-radius: 4px;">← Back to Orders</a>
+        </div>
+
+        <section class="panel anim-fade" style="margin-bottom: 16px;">
+            <h2>Customer & Delivery Details</h2>
+            <p><strong>Customer Name:</strong> {{ order.customer_name or ('User #' ~ order.user_id) }}</p>
+            <p><strong>Email:</strong> {{ order.customer_email or '-' }}</p>
+            <p><strong>Delivery Phone:</strong> {{ order.delivery_phone or order.account_phone or 'Not provided' }}</p>
+            <p><strong>Delivery Address:</strong> {{ order.delivery_address or 'Not provided' }}</p>
+        </section>
+
+        <section class="panel anim-fade">
+            <h2>Ordered Items</h2>
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>₹{{ "%.2f"|format(item.price) }} / {{ item.unit or 'piece' }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹{{ "%.2f"|format(item.subtotal) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div style="margin-top: 16px;">
+                <p><strong>Discount ({{ order.discount_percentage }}%):</strong> - ₹{{ "%.2f"|format(order.discount_amount or 0) }}</p>
+                <p><strong>Final Total:</strong> ₹{{ "%.2f"|format(order.total_amount) }}</p>
+            </div>
+
+            <div style="margin-top: 16px;">
+                <form action="{{ url_for('admin_delete_order', order_id=order.id) }}" method="POST" onsubmit="return confirm('Delete Order #{{ order.id }}?');">
+                    <button type="submit" style="padding: 8px 16px; cursor: pointer; border: 1px solid #991b1b; border-radius: 4px;">Delete Order</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/admin-enhancements.js') }}" defer></script>
+</body>
+</html>

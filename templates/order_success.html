@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful - FreshMart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_status.css') }}">
+    <style>
+        html { scroll-behavior: smooth; }
+        .fm-top-header { position: sticky; top: 0; z-index: 2100; width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .fm-left-controls { display: flex; align-items: center; gap: 12px; }
+        .fm-menu-trigger { width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.14); color: inherit; font-size: 1.3rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.2s ease, background 0.2s ease; }
+        .fm-menu-trigger:hover { transform: scale(1.05); background: rgba(255,255,255,0.26); }
+        .fm-user-pill { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+        .fm-nav-links { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+
+        .fm-drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(2px); z-index: 3000; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease; }
+        .fm-drawer-backdrop.open { opacity: 1; visibility: visible; }
+        .fm-side-drawer { position: fixed; top: 0; left: -330px; width: 310px; max-width: 86vw; height: 100vh; background: linear-gradient(180deg, #062918 0%, #0b462a 100%); color: #ecfdf5; box-shadow: 12px 0 32px rgba(6,40,24,0.35); z-index: 3100; padding: 22px 18px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+        .fm-side-drawer.open { left: 0; }
+        .fm-drawer-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.18); }
+        .fm-drawer-user { font-size: 0.94rem; font-weight: 800; color: #fde68a; }
+        .fm-drawer-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #ffffff; font-size: 1rem; cursor: pointer; }
+        .fm-drawer-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-radius: 999px; text-decoration: none; color: #ffffff; font-weight: 600; font-size: 0.94rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); transition: all 0.2s ease; }
+        .fm-drawer-item:hover { background: #f59e0b; color: #062416; border-color: #fde68a; transform: translateX(3px); }
+        .fm-drawer-logout { margin-top: 10px; padding: 12px 16px; border-radius: 999px; border: 1px solid #fecdd3; background: linear-gradient(135deg, #e11d48 0%, #be1239 100%); color: #ffffff; font-weight: 800; font-size: 0.94rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; box-shadow: 0 6px 16px rgba(190,18,60,0.28); transition: transform 0.22s ease; }
+        .fm-drawer-logout:hover { transform: translateY(-2px); }
+
+        .fm-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(2px); z-index: 4000; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .fm-modal-backdrop.open { display: flex; }
+        .fm-modal-box { width: 100%; max-width: 360px; background: #ffffff; color: #0f172a; border-radius: 16px; padding: 22px 20px; box-shadow: 0 20px 44px rgba(15,23,42,0.28); text-align: center; }
+        .fm-modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+        .fm-modal-text { font-size: 0.96rem; color: #475569; margin-bottom: 20px; }
+        .fm-modal-actions { display: flex; gap: 10px; justify-content: center; }
+        .fm-btn-cancel { padding: 9px 18px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-weight: 700; cursor: pointer; }
+        .fm-btn-ok { padding: 9px 20px; border-radius: 10px; border: none; background: #e11d48; color: #ffffff; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+
+        .fm-flash-banner { margin-bottom: 14px; padding: 12px 16px; border-radius: 10px; background: #dcfce7; border: 1px solid #86efac; color: #14532d; font-weight: 700; }
+    </style>
+</head>
+<body class="status-page">
+     {% include 'navbar.html' %}
+    <div class="fm-drawer-backdrop" id="fmDrawerBackdrop"></div>
+
+
+    <div class="fm-modal-backdrop" id="fmLogoutModal" role="dialog" aria-modal="true">
+        <div class="fm-modal-box">
+            <div class="fm-modal-title">Logout</div>
+            <p class="fm-modal-text">Your account has been logged out.?</p>
+            <div class="fm-modal-actions">
+                <button type="button" class="fm-btn-cancel" id="fmCancelLogout">Cancel</button>
+                <a href="{{ url_for('logout') }}" class="fm-btn-ok">OK</a>
+            </div>
+        </div>
+    </div>
+
+
+    <main class="status-container">
+        <div class="status-card anim-fade">
+            {% with messages = get_flashed_messages() %}
+                {% for msg in messages %}
+                    <div class="fm-flash-banner">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <div class="success-head">
+                <div class="check-circle">✓</div>
+                <h1>Order Placed Successfully!</h1>
+                <p>Thank you for shopping with FreshMart. Your order has been recorded.</p>
+            </div>
+
+            <div class="info-box">
+                <div class="info-row">
+                    <span>Order ID</span>
+                    <strong>#{{ order.id }}</strong>
+                </div>
+                <div class="info-row">
+                    <span>Order Date</span>
+                    <strong>{{ order.order_date }}</strong>
+                </div>
+                <div class="info-row">
+                    <span>Status</span>
+                    <strong>{{ order.status }}</strong>
+                </div>
+            </div>
+
+            <div class="address-box" style="margin: 16px 0; padding: 14px; border: 1px solid #d1d5db; border-radius: 8px;">
+                <p style="margin: 0 0 8px;"><strong>Order Confirmed!</strong> Please provide your delivery address and phone number.</p>
+
+                <p style="margin: 6px 0;"><strong>Delivery Address:</strong> {{ order.delivery_address or 'Not added yet' }}</p>
+                <p style="margin: 6px 0 10px;"><strong>Phone Number:</strong> {{ order.delivery_phone or default_phone or 'Not added yet' }}</p>
+
+                <button type="button" id="openAddressBtn" onclick="var b=document.getElementById('addressFormBox'); b.style.display = (b.style.display==='none' ? 'block' : 'none');" style="padding: 8px 14px; cursor: pointer;">
+                    {{ 'Edit Address & Phone' if order.delivery_address else 'Enter Address & Phone' }}
+                </button>
+
+                <div id="addressFormBox" style="display: none; margin-top: 12px;">
+                    <form action="{{ url_for('save_order_address', order_id=order.id) }}" method="POST">
+                        <input type="hidden" name="next" value="order_success">
+
+                        <label for="delivery_address" style="display: block; font-weight: 600; margin-bottom: 4px;">Delivery Address</label>
+                        <textarea id="delivery_address" name="delivery_address" rows="3" placeholder="Enter your full delivery address..." required style="width: 100%; padding: 8px; margin-bottom: 10px;">{{ order.delivery_address or '' }}</textarea>
+
+                        <label for="delivery_phone" style="display: block; font-weight: 600; margin-bottom: 4px;">Phone Number</label>
+                        <input type="text" id="delivery_phone" name="delivery_phone" value="{{ order.delivery_phone or default_phone or '' }}" placeholder="Enter phone number..." required style="width: 100%; padding: 8px; margin-bottom: 10px;">
+
+                        <button type="submit" style="padding: 8px 14px; cursor: pointer;">Save Delivery Details</button>
+                    </form>
+                </div>
+            </div>
+
+            <h2 class="sub-title">Order Items</h2>
+
+            {% for item in order_items %}
+            <div class="line-item">
+                <div>
+                    <strong>{{ item.product_name or 'Product unavailable' }}</strong>
+                    <small class="muted-line">Qty: {{ item.quantity }} × ₹{{ "%.2f"|format(item.price) }}</small>
+                </div>
+                <strong>₹{{ "%.2f"|format(item.subtotal) }}</strong>
+            </div>
+            {% endfor %}
+
+            <div class="total-box">
+                <div class="info-row">
+                    <span>Subtotal</span>
+                    <span>₹{{ "%.2f"|format(subtotal) }}</span>
+                </div>
+                <div class="info-row">
+                    <span>Discount ({{ order.discount_percentage }}%)</span>
+                    <span>- ₹{{ "%.2f"|format(order.discount_amount) }}</span>
+                </div>
+                <div class="info-row final-row">
+                    <span>Final Amount</span>
+                    <strong>₹{{ "%.2f"|format(order.total_amount) }}</strong>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <a href="{{ url_for('my_orders') }}" class="btn-primary anim-btn">My Orders</a>
+                <a href="{{ url_for('products') }}" class="btn-secondary anim-btn">Continue Shopping</a>
+            </div>
+        </div>
+    </main>
+
+    {% include 'common_about.html' %}
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const openDrawerBtn = document.getElementById("fmOpenDrawer");
+        const closeDrawerBtn = document.getElementById("fmCloseDrawer");
+        const sideDrawer = document.getElementById("fmSideDrawer");
+        const drawerBackdrop = document.getElementById("fmDrawerBackdrop");
+        const openLogoutBtn = document.getElementById("fmOpenLogoutModal");
+        const cancelLogoutBtn = document.getElementById("fmCancelLogout");
+        const logoutModal = document.getElementById("fmLogoutModal");
+
+        function openDrawer() { if (sideDrawer) sideDrawer.classList.add("open"); if (drawerBackdrop) drawerBackdrop.classList.add("open"); }
+        function closeDrawer() { if (sideDrawer) sideDrawer.classList.remove("open"); if (drawerBackdrop) drawerBackdrop.classList.remove("open"); }
+
+        if (openDrawerBtn) openDrawerBtn.addEventListener("click", openDrawer);
+        if (closeDrawerBtn) closeDrawerBtn.addEventListener("click", closeDrawer);
+        if (drawerBackdrop) drawerBackdrop.addEventListener("click", closeDrawer);
+        if (openLogoutBtn) openLogoutBtn.addEventListener("click", function () { closeDrawer(); if (logoutModal) logoutModal.classList.add("open"); });
+        if (cancelLogoutBtn) cancelLogoutBtn.addEventListener("click", function () { if (logoutModal) logoutModal.classList.remove("open"); });
+        if (logoutModal) logoutModal.addEventListener("click", function (e) { if (e.target === logoutModal) logoutModal.classList.remove("open"); });
+    });
+    </script>
+    <script src="{{ url_for('static', filename='js/user_status.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Shopping Cart - FreshMart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cart_checkout.css') }}">
+    <style>
+        html { scroll-behavior: smooth; }
+        .fm-top-header { position: sticky; top: 0; z-index: 2100; width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .fm-left-controls { display: flex; align-items: center; gap: 12px; }
+        .fm-menu-trigger { width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.14); color: inherit; font-size: 1.3rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.2s ease, background 0.2s ease; }
+        .fm-menu-trigger:hover { transform: scale(1.05); background: rgba(255,255,255,0.26); }
+        .fm-user-pill { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+        .fm-nav-links { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+
+        .fm-drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(2px); z-index: 3000; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease; }
+        .fm-drawer-backdrop.open { opacity: 1; visibility: visible; }
+        .fm-side-drawer { position: fixed; top: 0; left: -330px; width: 310px; max-width: 86vw; height: 100vh; background: linear-gradient(180deg, #062918 0%, #0b462a 100%); color: #ecfdf5; box-shadow: 12px 0 32px rgba(6,40,24,0.35); z-index: 3100; padding: 22px 18px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+        .fm-side-drawer.open { left: 0; }
+        .fm-drawer-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.18); }
+        .fm-drawer-user { font-size: 0.94rem; font-weight: 800; color: #fde68a; }
+        .fm-drawer-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #ffffff; font-size: 1rem; cursor: pointer; }
+        .fm-drawer-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-radius: 999px; text-decoration: none; color: #ffffff; font-weight: 600; font-size: 0.94rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); transition: all 0.2s ease; }
+        .fm-drawer-item:hover { background: #f59e0b; color: #062416; border-color: #fde68a; transform: translateX(3px); }
+        .fm-drawer-logout { margin-top: 10px; padding: 12px 16px; border-radius: 999px; border: 1px solid #fecdd3; background: linear-gradient(135deg, #e11d48 0%, #be1239 100%); color: #ffffff; font-weight: 800; font-size: 0.94rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; box-shadow: 0 6px 16px rgba(190,18,60,0.28); transition: transform 0.22s ease; }
+        .fm-drawer-logout:hover { transform: translateY(-2px); }
+
+        .fm-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(2px); z-index: 4000; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .fm-modal-backdrop.open { display: flex; }
+        .fm-modal-box { width: 100%; max-width: 360px; background: #ffffff; color: #0f172a; border-radius: 16px; padding: 22px 20px; box-shadow: 0 20px 44px rgba(15,23,42,0.28); text-align: center; }
+        .fm-modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+        .fm-modal-text { font-size: 0.96rem; color: #475569; margin-bottom: 20px; }
+        .fm-modal-actions { display: flex; gap: 10px; justify-content: center; }
+        .fm-btn-cancel { padding: 9px 18px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-weight: 700; cursor: pointer; }
+        .fm-btn-ok { padding: 9px 20px; border-radius: 10px; border: none; background: #e11d48; color: #ffffff; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    </style>
+</head>
+<body class="shop-page">
+
+    {% include 'navbar.html' %}
+    <main class="shop-container">
+        <div class="page-title anim-fade">
+            <h1>My Shopping Cart</h1>
+            <p>Update quantity, remove unwanted items, or proceed to buy.</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash-box">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if cart_items %}
+        <div class="two-col-layout">
+            <section class="panel anim-fade">
+                {% for item in cart_items %}
+                <div class="cart-row">
+                    <div class="thumb-box">
+                        {% if item.image %}
+                            <img src="{{ url_for('static', filename='images/products/' ~ item.image) }}"
+                                 alt="{{ item.name }}"
+                                 style="width: 100%; height: 80px; object-fit: contain; border-radius: 8px; display: block;"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                            <span style="display: none; font-size: 1.6rem;">🛒</span>
+                        {% else %}
+                            🛒
+                        {% endif %}
+                    </div>
+
+                    <div class="item-meta">
+                        <h3>{{ item.name }}</h3>
+                        <p class="unit-price">₹{{ item.price }} / {{ item.unit }}</p>
+                        <small>Subtotal: ₹{{ "%.2f"|format(item.subtotal) }}</small>
+                    </div>
+
+                    <div class="item-controls">
+                        <form action="{{ url_for('update_cart', cart_id=item.id) }}" method="POST" class="qty-form">
+                            <input type="number"
+                                   name="quantity"
+                                   class="qty-input"
+                                   value="{{ item.quantity }}"
+                                   min="1"
+                                   max="{{ item.stock_quantity|int }}"
+                                   required>
+                            <button type="submit" class="btn-update anim-btn">Update</button>
+                        </form>
+
+                        <form action="{{ url_for('remove_cart', cart_id=item.id) }}" method="POST">
+                            <button type="submit" class="btn-remove anim-btn">Remove</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </section>
+
+            <aside class="panel anim-fade">
+                <h2>Order Summary</h2>
+
+                <div class="summary-line">
+                    <span>Total Items</span>
+                    <span>{{ total_items }}</span>
+                </div>
+
+                <div class="summary-line">
+                    <span>Subtotal</span>
+                    <span>₹{{ "%.2f"|format(total_amount) }}</span>
+                </div>
+
+                <div class="summary-line total-line">
+                    <span>Total</span>
+                    <span>₹{{ "%.2f"|format(total_amount) }}</span>
+                </div>
+
+                <a href="{{ url_for('checkout') }}" class="btn-primary anim-btn">Proceed to Checkout</a>
+                <a href="{{ url_for('products') }}" class="secondary-link">Continue Shopping</a>
+            </aside>
+        </div>
+        {% else %}
+        <div class="empty-panel anim-fade">
+            <div class="empty-icon">🛒</div>
+            <h2>Your Cart is Empty</h2>
+            <p>Add products to your cart to place an order.</p>
+            <a href="{{ url_for('products') }}" class="btn-primary inline-btn anim-btn">Explore Products</a>
+        </div>
+        {% endif %}
+    </main>
+
+    {% include 'common_about.html' %}
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const openDrawerBtn = document.getElementById("fmOpenDrawer");
+        const closeDrawerBtn = document.getElementById("fmCloseDrawer");
+        const sideDrawer = document.getElementById("fmSideDrawer");
+        const drawerBackdrop = document.getElementById("fmDrawerBackdrop");
+        const openLogoutBtn = document.getElementById("fmOpenLogoutModal");
+        const cancelLogoutBtn = document.getElementById("fmCancelLogout");
+        const logoutModal = document.getElementById("fmLogoutModal");
+
+        function openDrawer() { if (sideDrawer) sideDrawer.classList.add("open"); if (drawerBackdrop) drawerBackdrop.classList.add("open"); }
+        function closeDrawer() { if (sideDrawer) sideDrawer.classList.remove("open"); if (drawerBackdrop) drawerBackdrop.classList.remove("open"); }
+
+        if (openDrawerBtn) openDrawerBtn.addEventListener("click", openDrawer);
+        if (closeDrawerBtn) closeDrawerBtn.addEventListener("click", closeDrawer);
+        if (drawerBackdrop) drawerBackdrop.addEventListener("click", closeDrawer);
+        if (openLogoutBtn) openLogoutBtn.addEventListener("click", function () { closeDrawer(); if (logoutModal) logoutModal.classList.add("open"); });
+        if (cancelLogoutBtn) cancelLogoutBtn.addEventListener("click", function () { if (logoutModal) logoutModal.classList.remove("open"); });
+        if (logoutModal) logoutModal.addEventListener("click", function (e) { if (e.target === logoutModal) logoutModal.classList.remove("open"); });
+    });
+    </script>
+    <script src="{{ url_for('static', filename='js/cart_checkout.js') }}" defer></script>
+</body>
+</html>

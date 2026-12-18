@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration - FreshMart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-page">
+
+    <button type="button" class="theme-corner-btn" id="themeToggleBtn" aria-label="Toggle dark or light mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">Dark</span>
+    </button>
+
+    <div class="auth-card anim-card">
+        <div class="auth-top-bar">
+            <span class="auth-brand-tag">Fresh<span>Mart</span></span>
+            <a href="{{ url_for('login') }}" class="auth-home-link">Login →</a>
+        </div>
+
+        <h2>Create Account</h2>
+        <p class="auth-subtitle">Register to start shopping</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="auth-alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form action="{{ url_for('register') }}" method="POST" id="registerForm">
+            <div class="auth-group">
+                <label for="regName">Full Name</label>
+                <input type="text" id="regName" name="name" placeholder="Enter your name" required>
+            </div>
+
+            <div class="auth-group">
+                <label for="regEmail">Email Address</label>
+                <input type="email" id="regEmail" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="auth-group">
+                <label for="regPhone">Phone Number</label>
+                <input type="tel" id="regPhone" name="phone" placeholder="Enter phone number">
+            </div>
+<div class="auth-group">
+                <label for="regPassword">Password</label>
+                <div class="password-box">
+                    <input type="password" id="regPassword" name="password" placeholder="Minimum 8 characters" minlength="8" required>
+                    <button type="button" class="password-toggle-btn" data-target="regPassword" aria-label="Show password">👁️</button>
+                </div>
+            </div>
+
+            <button type="submit" class="auth-btn anim-btn">Register Now</button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const body = document.body;
+            const btn = document.getElementById("themeToggleBtn");
+            const icon = document.getElementById("themeIcon");
+            const text = document.getElementById("themeText");
+            const savedTheme = localStorage.getItem("freshmart_auth_theme");
+
+            function applyTheme(isDark) {
+                body.classList.toggle("dark-mode", isDark);
+                if (icon) icon.textContent = isDark ? "☀️" : "🌙";
+                if (text) text.textContent = isDark ? "Light" : "Dark";
+                localStorage.setItem("freshmart_auth_theme", isDark ? "dark" : "light");
+            }
+
+            applyTheme(savedTheme === "dark");
+
+            if (btn) {
+                btn.addEventListener("click", function () {
+                    applyTheme(!body.classList.contains("dark-mode"));
+                });
+            }
+        })();
+    </script>
+    <script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+</body>
+</html>

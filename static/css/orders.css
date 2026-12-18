@@ -1,0 +1,300 @@
+:root {
+    --primary: #0f5132;
+    --primary-dark: #0a3a24;
+    --primary-soft: #e6f2ec;
+    --accent: #d97706;
+    --accent-hover: #b45309;
+    --accent-soft: #fef3c7;
+    --bg-main: #faf9f6;
+    --bg-surface: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-light: #e2e8f0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+header.navbar,
+header.top-header,
+.fm-top-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 2100;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body {
+    padding-top: 74px;
+    overflow-x: hidden;
+}
+
+body.orders-page {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background:
+        radial-gradient(circle at 8% 0%, rgba(15, 81, 50, 0.05), transparent 42%),
+        radial-gradient(circle at 95% 15%, rgba(217, 119, 6, 0.05), transparent 40%),
+        var(--bg-main);
+    color: var(--text-main);
+}
+
+@keyframes fadeInSlide {
+    0% {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.anim-fade {
+    animation: fadeInSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.top-header {
+    background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+    color: #ffffff;
+    padding: 16px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 14px;
+    box-shadow: 0 8px 24px rgba(10, 58, 36, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.top-header .logo,
+.top-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.top-header .logo span {
+    color: var(--accent);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 20px;
+}
+
+.nav-links a {
+    position: relative;
+    color: #e6f2ec;
+    text-decoration: none;
+    padding: 4px 2px;
+    white-space: nowrap;
+    transition: color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 0%;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+    width: 100%;
+}
+
+.orders-container {
+    max-width: 1080px;
+    margin: 34px auto;
+    padding: 0 18px;
+}
+
+.orders-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-top: 4px solid var(--primary);
+    border-radius: 16px;
+    padding: 26px;
+    box-shadow: 0 10px 26px rgba(15, 81, 50, 0.06);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.orders-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px rgba(15, 81, 50, 0.1);
+}
+
+.orders-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.orders-top h1 {
+    color: var(--primary-dark);
+}
+
+.subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.search-box {
+    padding: 10px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    min-width: 240px;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.search-box:hover {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+}
+
+.search-box:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(15, 81, 50, 0.14);
+    transform: translateY(-1px);
+}
+
+.orders-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.orders-table th,
+.orders-table td {
+    padding: 13px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 14px;
+}
+
+.orders-table th {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+}
+
+.order-row {
+    transition: background-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.order-row:hover {
+    background: var(--primary-soft);
+    transform: translateX(4px);
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(217, 119, 6, 0.22);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.order-row:hover .status-pill {
+    transform: scale(1.06);
+    background: var(--accent);
+    color: #ffffff;
+}
+
+.anim-btn {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.anim-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+}
+
+.anim-btn:hover {
+    transform: translateY(-2.5px);
+    box-shadow: 0 6px 14px rgba(15, 81, 50, 0.2);
+}
+
+.anim-btn:hover::after {
+    left: 140%;
+}
+
+.anim-btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.view-btn,
+.shop-link {
+    display: inline-block;
+    padding: 8px 14px;
+    background: var(--primary);
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.view-btn:hover,
+.shop-link:hover {
+    background: var(--primary-dark);
+}
+
+.empty-orders {
+    text-align: center;
+    padding: 40px 15px;
+}
+
+.empty-orders p {
+    margin-bottom: 14px;
+    color: var(--text-muted);
+}
+
+.flash-msg {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 9px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    animation: fadeInSlide 0.35s ease both;
+}

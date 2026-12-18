@@ -1,0 +1,321 @@
+
+<style>
+    footer[id] {
+        scroll-margin-top: 76px;
+    }
+
+    /* Fresh Green Glass About Footer (Default Mode) */
+    footer.fm-about-footer {
+        position: relative;
+        z-index: 2;
+        background: linear-gradient(135deg, rgba(209, 250, 229, 0.92) 0%, rgba(167, 243, 208, 0.90) 60%, rgba(187, 247, 208, 0.92) 100%);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 3px solid var(--accent, #f59e0b);
+        color: #063822;
+        padding: 38px 8% 20px;
+        margin-top: 34px;
+        box-shadow: 0 -8px 28px rgba(6, 56, 34, 0.10);
+        transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    footer.fm-about-footer .fm-about-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 30px;
+        align-items: center;
+        max-width: 1180px;
+        margin: 0 auto 24px;
+    }
+
+    footer.fm-about-footer .fm-about-left h2 {
+        font-size: 1.48rem;
+        color: #063822;
+        margin-bottom: 10px;
+        transition: color 0.35s ease;
+    }
+
+    footer.fm-about-footer .fm-about-left p {
+        font-size: 0.94rem;
+        line-height: 1.65;
+        color: #0f5132;
+        margin-bottom: 14px;
+        transition: color 0.35s ease;
+    }
+
+    footer.fm-about-footer .fm-about-mini-points {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+        gap: 8px 16px;
+        font-size: 0.88rem;
+        color: #063822;
+        transition: color 0.35s ease;
+    }
+
+    footer.fm-about-footer .fm-about-mini-points span {
+        font-weight: 700;
+    }
+
+    footer.fm-about-footer .fm-about-right {
+        background: rgba(255, 255, 255, 0.62);
+        border: 1.5px solid rgba(6, 56, 34, 0.18);
+        border-radius: 24px 8px 24px 8px;
+        padding: 20px;
+        box-shadow: 0 8px 24px rgba(6, 56, 34, 0.08);
+        transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    footer.fm-about-footer .fm-about-right h3 {
+        font-size: 1.06rem;
+        color: #063822;
+        margin-bottom: 12px;
+        transition: color 0.35s ease;
+    }
+
+    footer.fm-about-footer .fm-round-social-row {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    footer.fm-about-footer .fm-round-social-chip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 7px 14px 7px 7px;
+        border-radius: 999px;
+        text-decoration: none;
+        background: rgba(255, 255, 255, 0.78);
+        color: #063822;
+        border: 1px solid rgba(6, 56, 34, 0.20);
+        box-shadow: 0 3px 10px rgba(6, 56, 34, 0.06);
+        transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    footer.fm-about-footer .fm-round-social-chip:hover {
+        transform: translateX(4px);
+        background: var(--accent, #f59e0b);
+        color: #062416;
+        border-color: var(--accent, #f59e0b);
+    }
+
+    footer.fm-about-footer .fm-round-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #fef3c7;
+        color: #062416;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        font-weight: 800;
+        border: 2px solid #f59e0b;
+        flex-shrink: 0;
+    }
+
+    footer.fm-about-footer .fm-round-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    footer.fm-about-footer .fm-round-label {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+    }
+
+    footer.fm-about-footer .fm-round-title {
+        font-size: 0.86rem;
+        font-weight: 700;
+    }
+
+    footer.fm-about-footer .fm-round-sub {
+        font-size: 0.76rem;
+        opacity: 0.88;
+    }
+
+    footer.fm-about-footer .fm-footer-bottom {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding-top: 14px;
+        border-top: 1px solid rgba(6, 56, 34, 0.18);
+        text-align: center;
+        font-size: 0.88rem;
+        color: #063822;
+        font-weight: 600;
+        transition: color 0.35s ease, border-color 0.35s ease;
+    }
+
+    /* ============================================================
+       NIGHT MODE OVERRIDES (Synced when Navbar toggles)
+       ============================================================ */
+    html.fm-dark-mode footer.fm-about-footer,
+    body.fm-dark-mode footer.fm-about-footer,
+    footer.fm-about-footer.is-dark-synced {
+        background: linear-gradient(135deg, rgba(4, 26, 16, 0.96) 0%, rgba(10, 56, 35, 0.94) 60%, rgba(4, 22, 14, 0.98) 100%);
+        border-top: 3px solid #f59e0b;
+        color: #ecfdf5;
+        box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    html.fm-dark-mode footer.fm-about-footer .fm-about-left h2,
+    body.fm-dark-mode footer.fm-about-footer .fm-about-left h2,
+    footer.fm-about-footer.is-dark-synced .fm-about-left h2 {
+        color: #ffffff;
+    }
+
+    html.fm-dark-mode footer.fm-about-footer .fm-about-left p,
+    body.fm-dark-mode footer.fm-about-footer .fm-about-left p,
+    footer.fm-about-footer.is-dark-synced .fm-about-left p {
+        color: #d1fae5;
+    }
+
+    html.fm-dark-mode footer.fm-about-footer .fm-about-mini-points,
+    body.fm-dark-mode footer.fm-about-footer .fm-about-mini-points,
+    footer.fm-about-footer.is-dark-synced .fm-about-mini-points {
+        color: #fef3c7;
+    }
+
+    html.fm-dark-mode footer.fm-about-footer .fm-about-right,
+    body.fm-dark-mode footer.fm-about-footer .fm-about-right,
+    footer.fm-about-footer.is-dark-synced .fm-about-right {
+        background: rgba(16, 185, 129, 0.10);
+        border-color: rgba(52, 211, 153, 0.30);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    html.fm-dark-mode footer.fm-about-footer .fm-about-right h3,
+    body.fm-dark-mode footer.fm-about-footer .fm-about-right h3,
+    footer.fm-about-footer.is-dark-synced .fm-about-right h3 {
+        color: #ffffff;
+    }
+
+    html.fm-dark-mode footer.fm-about-footer .fm-round-social-chip,
+    body.fm-dark-mode footer.fm-about-footer .fm-round-social-chip,
+    footer.fm-about-footer.is-dark-synced .fm-round-social-chip {
+        background: rgba(4, 24, 15, 0.82);
+        color: #ffffff;
+        border-color: rgba(52, 211, 153, 0.26);
+        box-shadow: none;
+    }
+
+    html.fm-dark-mode footer.fm-about-footer .fm-round-social-chip:hover,
+    body.fm-dark-mode footer.fm-about-footer .fm-round-social-chip:hover,
+    footer.fm-about-footer.is-dark-synced .fm-round-social-chip:hover {
+        background: var(--accent, #f59e0b);
+        color: #062416;
+        border-color: var(--accent, #f59e0b);
+    }
+
+    html.fm-dark-mode footer.fm-about-footer .fm-footer-bottom,
+    body.fm-dark-mode footer.fm-about-footer .fm-footer-bottom,
+    footer.fm-about-footer.is-dark-synced .fm-footer-bottom {
+        border-top-color: rgba(52, 211, 153, 0.22);
+        color: #a7f3d0;
+    }
+
+    @media (max-width: 768px) {
+        footer.fm-about-footer .fm-about-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        footer.fm-about-footer .fm-about-mini-points {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<footer class="fm-about-footer fm-reveal" id="about">
+    <div class="fm-about-grid">
+        <div class="fm-about-left">
+            <h2>About FreshMart Supermarket</h2>
+            <p>
+                FreshMart is your everyday neighborhood supermarket offering farm-fresh produce,
+                quality grains, cooking oils, dairy, snacks, and household essentials at honest prices
+                with smooth online ordering and doorstep delivery.
+            </p>
+            <div class="fm-about-mini-points">
+                <span>Fresh Daily Quality</span>
+                <span>Best Offers & Savings</span>
+                <span>Easy Online Ordering</span>
+                <span>Safe & Secure Delivery</span>
+            </div>
+        </div>
+
+        <div class="fm-about-right">
+            <h3>Connect With Us</h3>
+            <div class="fm-round-social-row">
+                <a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" class="fm-round-social-chip">
+                    <span class="fm-round-avatar">
+                        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2325D366'/%3E%3Cpath fill='%23fff' d='M32 14c-9.9 0-18 8.1-18 18 0 3.2.8 6.2 2.4 9L14 50l9.3-2.4c2.6 1.4 5.6 2.2 8.7 2.2 9.9 0 18-8.1 18-18s-8.1-17.8-18-17.8zm10.4 25.3c-.4 1.2-2.5 2.3-3.5 2.4-.9.1-2.1.2-3.4-.2-.8-.3-1.8-.6-3.1-1.2-5.5-2.4-9.1-8-9.4-8.4-.3-.4-2.2-3-2.2-5.7s1.4-4 1.9-4.5c.5-.5 1.1-.7 1.5-.7h1.1c.3 0 .8-.1 1.2.9.4 1.1 1.5 3.7 1.6 4 .1.3.2.6 0 1-.2.4-.3.6-.6 1-.3.3-.6.7-.8 1-.3.3-.6.6-.2 1.2.4.6 1.6 2.6 3.4 4.2 2.3 2.1 4.3 2.7 4.9 3 .6.3 1 .2 1.3-.1.4-.4 1.5-1.7 1.9-2.3.4-.6.8-.5 1.3-.3.5.2 3.4 1.6 4 1.9.6.3 1 .4 1.1.7.1.3.1 1.5-.3 2.7z'/%3E%3C/svg%3E" alt="WhatsApp">
+                    </span>
+                    <span class="fm-round-label">
+                        <span class="fm-round-title">WhatsApp</span>
+                        <span class="fm-round-sub">+91 98765 43210</span>
+                    </span>
+                </a>
+
+                <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="fm-round-social-chip">
+                    <span class="fm-round-avatar">
+                        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%231877F2'/%3E%3Cpath fill='%23fff' d='M36.5 50V33.6h5.5l.8-6.4h-6.3v-4.1c0-1.9.5-3.1 3.2-3.1h3.4v-5.7c-.6-.1-2.6-.3-4.9-.3-4.9 0-8.2 3-8.2 8.4v4.8h-5.5v6.4H30V50h6.5z'/%3E%3C/svg%3E" alt="Facebook">
+                    </span>
+                    <span class="fm-round-label">
+                        <span class="fm-round-title">Facebook</span>
+                        <span class="fm-round-sub">@freshmart.store</span>
+                    </span>
+                </a>
+
+                <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="fm-round-social-chip">
+                    <span class="fm-round-avatar">
+                        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='ig' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23feda75'/%3E%3Cstop offset='50%25' stop-color='%23d62976'/%3E%3Cstop offset='100%25' stop-color='%234f5bd5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='32' fill='url(%23ig)'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3Ccircle cx='40.5' cy='23.5' r='2' fill='%23fff'/%3E%3C/svg%3E" alt="Instagram">
+                    </span>
+                    <span class="fm-round-label">
+                        <span class="fm-round-title">Instagram</span>
+                        <span class="fm-round-sub">@freshmart.in</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="fm-footer-bottom">
+        <p>© 2026 FreshMart Supermarket. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script>
+    (function () {
+        function applyAboutThemeSync() {
+            const aboutFooter = document.getElementById("about");
+            if (!aboutFooter) return;
+            const storedTheme = localStorage.getItem("fm_catalog_theme") || localStorage.getItem("fm_theme");
+            const isDark =
+                document.body.classList.contains("fm-dark-mode") ||
+                document.documentElement.classList.contains("fm-dark-mode") ||
+                storedTheme === "dark";
+
+            aboutFooter.classList.toggle("is-dark-synced", isDark);
+            aboutFooter.setAttribute("data-fm-theme", isDark ? "dark" : "light");
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            applyAboutThemeSync();
+
+            const navThemeBtn = document.getElementById("fmNavThemeToggle");
+            if (navThemeBtn) {
+                navThemeBtn.addEventListener("click", function () {
+                    setTimeout(applyAboutThemeSync, 10);
+                });
+            }
+
+            const observer = new MutationObserver(applyAboutThemeSync);
+            observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+            observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+            window.addEventListener("storage", applyAboutThemeSync);
+        });
+    })();
+</script>

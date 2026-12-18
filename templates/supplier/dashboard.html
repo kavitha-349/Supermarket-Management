@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Dashboard - FreshMart</title>
+    <style>
+        :root {
+            --bg-canvas: #ffffff;
+            --bg-surface: #f8fafc;
+            --bg-silver: #f1f5f9;
+            --ink-black: #0a0a0a;
+            --ink-muted: #525252;
+            --silver-line: #cbd5e1;
+            --silver-soft: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg-canvas);
+            background-image: radial-gradient(var(--silver-soft) 1px, transparent 1px);
+            background-size: 22px 22px;
+            color: var(--ink-black);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .topbar {
+            background: var(--bg-canvas);
+            border-bottom: 1px solid var(--silver-line);
+            padding: 15px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .brand { font-size: 1.3rem; font-weight: 800; }
+        .badge {
+            font-size: 0.75rem; font-weight: 700; padding: 3px 10px;
+            border-radius: 999px; background: var(--bg-silver); border: 1px solid var(--silver-line); margin-left: 8px;
+        }
+        .nav { display: flex; flex-wrap: wrap; gap: 10px; }
+        .nav a {
+            padding: 8px 15px; border-radius: 8px; border: 1px solid var(--silver-line);
+            background: var(--bg-canvas); color: var(--ink-black); text-decoration: none; font-size: 0.9rem; font-weight: 600;
+        }
+        .nav a:hover { background: var(--bg-silver); border-color: var(--ink-black); }
+        .wrap { max-width: 1140px; margin: 28px auto; padding: 0 20px 44px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+        .card {
+            background: var(--bg-canvas); border: 1px solid var(--silver-line);
+            border-radius: 15px; padding: 22px; box-shadow: 0 8px 20px rgba(10,10,10,0.04);
+        }
+        .card h2 { font-size: 1.12rem; font-weight: 800; margin-bottom: 14px; }
+        .field { margin-bottom: 13px; }
+        .field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
+        .field input, .field select, .field textarea {
+            width: 100%; padding: 10px 12px; border-radius: 9px;
+            border: 1px solid var(--silver-line); background: var(--bg-surface); color: var(--ink-black); font-size: 0.92rem;
+        }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .total-box {
+            padding: 11px 13px; border-radius: 9px; background: var(--bg-silver);
+            border: 1px solid var(--silver-line); font-size: 0.9rem; font-weight: 700; margin-bottom: 14px;
+        }
+        .btn-black {
+            width: 100%; padding: 11px; border-radius: 9px; border: 1px solid var(--ink-black);
+            background: var(--ink-black); color: var(--bg-canvas); font-size: 0.92rem; font-weight: 700; cursor: pointer;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 8px; border-bottom: 1px solid var(--silver-soft); text-align: left; font-size: 0.88rem; }
+        th { background: var(--bg-silver); font-size: 0.78rem; text-transform: uppercase; }
+        .thumb {
+            width: 44px; height: 44px; object-fit: cover; border-radius: 8px;
+            border: 1px solid var(--silver-line); background: var(--bg-surface);
+        }
+        .flash {
+            padding: 11px 15px; border-radius: 10px; background: var(--bg-silver);
+            border: 1px solid var(--silver-line); font-weight: 600; margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <span class="brand">FreshMart</span>
+            <span class="badge">Supplier</span>
+        </div>
+        <nav class="nav">
+            <a href="{{ url_for('supplier_dashboard') }}">Add Product</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </header>
+
+    <div class="wrap">
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="grid-2">
+            <section class="card">
+                <h2>Add Product Supply Details</h2>
+                <form method="POST">
+                    <div class="field">
+                        <label for="name">Product Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter product name" required>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field">
+                            <label for="category_id">Category</label>
+                            <select id="category_id" name="category_id">
+                                <option value="">Select Category</option>
+                                {% for cat in categories %}
+                                    <option value="{{ cat.id }}">{{ cat.category_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="unit">Unit</label>
+                            <input type="text" id="unit" name="unit" placeholder="kg / piece / pack">
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field">
+                            <label for="stock_quantity">Quantity (How many adding)</label>
+                            <input type="number" min="1" id="stock_quantity" name="stock_quantity" placeholder="0" required>
+                        </div>
+                        <div class="field">
+                            <label for="price">Rate / Price (₹)</label>
+                            <input type="number" step="0.01" min="0.01" id="price" name="price" placeholder="0.00" required>
+                        </div>
+                    </div>
+
+                    <div class="total-box" id="totalSupplyPreview">
+                        Total Supply Value: ₹0.00
+                    </div>
+
+                    <div class="field">
+                        <label for="image">Photo URL / Image Filename</label>
+                        <input type="text" id="image" name="image" placeholder="e.g. apples.jpg or https://...">
+                    </div>
+
+                    <div class="field">
+                        <label for="description">Supply Notes / Details</label>
+                        <textarea id="description" name="description" rows="2" placeholder="Batch details, quality note, etc."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-black">Add Product</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2>Recent Products in Store</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in products %}
+                        <tr>
+                            <td>
+                                {% if item.image %}
+                                    <img class="thumb" src="{{ item.image if item.image.startswith('http') else url_for('static', filename='images/' ~ item.image) }}" alt="{{ item.name }}">
+                                {% else %}
+                                    <span>-</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ item.name }}</strong></td>
+                            <td>{{ item.stock_quantity }} {{ item.unit or '' }}</td>
+                            <td>₹{{ "%.2f"|format(item.price or 0) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4">No products added yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const qtyInput = document.getElementById("stock_quantity");
+            const priceInput = document.getElementById("price");
+            const previewEl = document.getElementById("totalSupplyPreview");
+
+            function updateTotal() {
+                const q = parseFloat(qtyInput && qtyInput.value ? qtyInput.value : 0) || 0;
+                const p = parseFloat(priceInput && priceInput.value ? priceInput.value : 0) || 0;
+                if (previewEl) {
+                    previewEl.textContent = "Total Supply Value: ₹" + (q * p).toFixed(2);
+                }
+            }
+
+            if (qtyInput) qtyInput.addEventListener("input", updateTotal);
+            if (priceInput) priceInput.addEventListener("input", updateTotal);
+        });
+    </script>
+</body>
+</html>
